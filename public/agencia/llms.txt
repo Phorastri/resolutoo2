@@ -1,13 +1,14 @@
 # Resolutoo
 
-> Agência brasileira de desenvolvimento de software personalizado: sistemas, integrações, manutenção, sites, aplicativos e automação com IA. Atendimento em português.
+> Agência brasileira de desenvolvimento de software personalizado: sistemas, integrações, manutenção, sites, aplicativos Android, SaaS e automação com IA. Atendimento em português.
 
 ## Serviços
 - [Software sob medida](https://resolutoo.com/agencia/software-sob-medida): Desenvolvimento de software personalizado: sistemas de gestão, painéis e portais para o seu processo. Peça um orçamento.
+- [SaaS e produtos digitais](https://resolutoo.com/agencia/criacao-de-saas): Desenvolvimento de SaaS e produtos digitais: da ideia ao sistema no ar, com cadastro, assinatura, pagamento e painel.
 - [Integração de sistemas](https://resolutoo.com/agencia/integracao-de-sistemas): Integração de sistemas por API: ERP, pagamentos, WhatsApp, marketplaces e lojas online conversando entre si.
 - [Manutenção de software](https://resolutoo.com/agencia/manutencao-de-software): Manutenção de sistemas, sites e aplicativos: correção de erros, melhorias e atualização, inclusive de código feito por outras pessoas.
 - [Sites e lojas online](https://resolutoo.com/agencia/criacao-de-sites-e-lojas): Criação de sites, páginas de venda, catálogos e lojas online rápidas no celular, com WhatsApp integrado.
-- [Aplicativos](https://resolutoo.com/agencia/desenvolvimento-de-aplicativos): Desenvolvimento de aplicativos web e móveis para clientes, equipe externa e entregadores.
+- [Aplicativos](https://resolutoo.com/agencia/desenvolvimento-de-aplicativos): Desenvolvimento de aplicativos Android e web para empresas de qualquer segmento, com painel de gestão.
 - [Automação e IA](https://resolutoo.com/agencia/automacao-e-inteligencia-artificial): Automação de processos e inteligência artificial para atendimento, relatórios e tarefas repetitivas.
 
 ## Contato

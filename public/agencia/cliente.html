@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Área do cliente — Resolutoo</title>
+<link rel="icon" href="/agencia/marca.png">
+<link rel="stylesheet" href="/agencia/v/escuro.css">
+<script src="/agencia/cliente.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/"><img src="/agencia/marca.png" alt="" width="40" height="40"><span>resolutoo</span></a>
+  <button class="btn vazado pequeno" id="sair" hidden>Sair</button>
+</div></header>
+<main class="wrap" style="padding-block:48px 96px">
+  <form id="login" class="funil" style="max-width:420px" hidden>
+    <h2>Área do cliente</h2>
+    <p>Entre com o e-mail e a senha que enviamos ao abrir sua ordem de serviço.</p>
+    <label class="campo">E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label class="campo">Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <p id="erro" role="alert"></p>
+    <div class="acoes"><button class="btn">Entrar</button></div>
+  </form>
+  <section id="area" hidden>
+    <h2>Seus serviços</h2>
+    <p id="resumo" role="status"></p>
+    <div class="acoes" style="margin:0 0 24px">
+      <button class="btn mini fantasma" id="avisar" hidden>Ativar avisos no navegador</button>
+      <a class="btn mini" href="https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Preciso%20de%20suporte%20na%20minha%20ordem%20de%20servi%C3%A7o." target="_blank" rel="noopener">Falar com o suporte</a>
+    </div>
+    <div class="ordens" id="ordens"></div>
+  </section>
+</main>
+</body>
+</html>

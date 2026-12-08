@@ -76,3 +76,24 @@ form.addEventListener('submit', (e) => {
 document.querySelectorAll('[data-wa]').forEach((a) =>
   a.addEventListener('click', () => gtag('event', 'clique_whatsapp')),
 );
+
+// Cards de serviço abrem uma janela na própria página. O link continua no HTML para os buscadores.
+document.querySelectorAll('[data-modal]').forEach((card) =>
+  card.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    document.getElementById(card.dataset.modal).showModal();
+  }),
+);
+document.querySelectorAll('dialog.modal').forEach((d) =>
+  d.addEventListener('click', (e) => e.target === d && d.close()),
+);
+// Pedir orçamento pela janela já marca o serviço no formulário.
+document.querySelectorAll('[data-opcao]').forEach((a) =>
+  a.addEventListener('click', () => {
+    a.closest('dialog').close();
+    const opcao = form.querySelector(`input[name="servico"][value="${a.dataset.opcao}"]`);
+    if (opcao) opcao.checked = true;
+    if (!form.hidden) mostrar(0);
+  }),
+);

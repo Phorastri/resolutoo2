@@ -1,4 +1,4 @@
-import { apiAdmin } from './admin.js';
+import { apiAdmin, apiCliente } from './admin.js';
 
 // Só a página inicial e /agencia/* são nossos. Todo o resto de resolutoo.com
 // segue para a origem (o SaaS na Vercel), sem alteração.
@@ -32,6 +32,7 @@ export default {
 
     if (pathname === '/agencia/api/lead') return proteger(await salvarLead(request, env));
     if (pathname.startsWith('/agencia/api/admin/')) return proteger(await apiAdmin(request, env, pathname.slice(19)));
+    if (pathname.startsWith('/agencia/api/cliente/')) return proteger(await apiCliente(request, env, pathname.slice(21)));
 
     if (['/robots.txt', '/sitemap.xml', '/llms.txt'].includes(pathname)) {
       return proteger(await env.ASSETS.fetch(new URL('/agencia' + pathname, url)));

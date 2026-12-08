@@ -20,6 +20,15 @@
   <label class="campo">Buscar<input id="busca" type="search" placeholder="nome, empresa, telefone ou serviço"></label>
   <p id="resumo" role="status">Carregando…</p>
   <div class="kanban" id="lista"></div>
+  <h2 class="titulo-painel">Ordens de serviço</h2>
+  <form id="nova" class="nova">
+    <label class="campo">Nome do cliente<input name="nome" maxlength="80" required></label>
+    <label class="campo">E-mail do cliente<input name="email" type="email" maxlength="120" required></label>
+    <label class="campo">Título do serviço<input name="titulo" maxlength="120" required></label>
+    <button class="btn mini">Criar ordem</button>
+  </form>
+  <p id="acesso" role="status"></p>
+  <div class="ordens" id="ordens"></div>
 </main>
 </body>
 </html>

@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /agencia/admin
 Disallow: /agencia/login
+Disallow: /agencia/cliente
 Disallow: /agencia/api/
 Disallow: /dashboard
 

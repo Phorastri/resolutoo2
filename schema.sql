@@ -28,3 +28,34 @@ CREATE TABLE IF NOT EXISTS tentativas (
   ip TEXT NOT NULL,
   em INTEGER NOT NULL
 );
+
+-- Área do cliente. Tabelas separadas das do admin: um cliente nunca vira admin.
+CREATE TABLE IF NOT EXISTS clientes (
+  id    INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  nome  TEXT NOT NULL,
+  salt  TEXT NOT NULL,
+  hash  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessoes_cliente (
+  token_hash TEXT PRIMARY KEY,
+  cliente_id INTEGER NOT NULL,
+  expira_em  INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ordens (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  cliente_id INTEGER NOT NULL,
+  titulo     TEXT NOT NULL,
+  etapa      TEXT NOT NULL DEFAULT 'orcamento',
+  criado_em  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS avisos (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  ordem_id  INTEGER NOT NULL,
+  etapa     TEXT NOT NULL,
+  texto     TEXT,
+  criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+);

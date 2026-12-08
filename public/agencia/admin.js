@@ -54,6 +54,14 @@ function cartao(s, pai) {
   for (const [v, nome] of Object.entries(COLUNAS)) el('option', nome, sel).value = v;
   sel.value = s.status;
   sel.addEventListener('change', () => mover(s.id, sel.value));
+  const abrir = el('button', 'Abrir ordem de serviço', card);
+  abrir.className = 'btn mini fantasma';
+  abrir.addEventListener('click', () => {
+    nova.nome.value = s.nome;
+    nova.titulo.value = `${s.servico}${s.empresa ? ` · ${s.empresa}` : ''}`;
+    nova.scrollIntoView();
+    nova.email.focus();
+  });
 }
 
 function desenhar() {
@@ -87,6 +95,83 @@ async function carregar() {
   }
 }
 
+const nova = document.getElementById('nova');
+const acesso = document.getElementById('acesso');
+const ETAPAS = { orcamento: 'Orçamento', proposta: 'Proposta e contrato', desenvolvimento: 'Desenvolvimento', entrega: 'Entrega e ajustes', concluido: 'Concluído (garantia)' };
+
+async function enviar(caminho, dados) {
+  const r = await fetch(`/agencia/api/admin/${caminho}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(dados),
+  });
+  if (r.status === 401) location.replace('/agencia/login');
+  const corpo = await r.json();
+  if (!r.ok) throw new Error(corpo.erro);
+  return corpo;
+}
+
+// A senha só aparece uma vez: no banco fica apenas o hash.
+function mostrarAcesso({ email, senha }) {
+  acesso.textContent = senha
+    ? `Envie ao cliente — Login: https://resolutoo.com/agencia/cliente | E-mail: ${email} | Senha: ${senha} (anote agora, não aparece de novo)`
+    : `Ordem criada. ${email} já tinha conta e usa a mesma senha.`;
+}
+
+async function carregarOrdens() {
+  const r = await fetch('/agencia/api/admin/ordens');
+  if (!r.ok) return;
+  const caixa = document.getElementById('ordens');
+  caixa.replaceChildren();
+  for (const o of (await r.json()).ordens) {
+    const card = el('article', '', caixa);
+    el('h3', `#${o.id} ${o.titulo}`, card);
+    el('p', `${o.nome} · ${o.email}`, card);
+    const sel = el('select', '', card);
+    sel.setAttribute('aria-label', 'Etapa da ordem');
+    for (const [v, nome] of Object.entries(ETAPAS)) el('option', nome, sel).value = v;
+    sel.value = o.etapa;
+    const msg = el('input', '', card);
+    msg.placeholder = 'Aviso para o cliente (opcional)';
+    msg.maxLength = 500;
+    const publicar = el('button', 'Publicar andamento', card);
+    publicar.className = 'btn mini';
+    publicar.addEventListener('click', async () => {
+      publicar.disabled = true;
+      try {
+        await enviar('andamento', { id: o.id, etapa: sel.value, texto: msg.value });
+        await carregarOrdens();
+      } catch (e) {
+        acesso.textContent = e.message;
+        publicar.disabled = false;
+      }
+    });
+    const senha = el('button', 'Gerar nova senha', card);
+    senha.className = 'btn mini fantasma';
+    senha.addEventListener('click', async () => {
+      if (!confirm(`Gerar nova senha para ${o.email}? A atual deixa de funcionar.`)) return;
+      try {
+        mostrarAcesso(await enviar('senha', { cliente_id: o.cliente_id }));
+        acesso.scrollIntoView();
+      } catch (e) {
+        acesso.textContent = e.message;
+      }
+    });
+  }
+}
+
+nova.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    mostrarAcesso(await enviar('ordem', Object.fromEntries(new FormData(nova))));
+    nova.reset();
+    carregarOrdens();
+  } catch (erro) {
+    acesso.textContent = erro.message;
+  }
+});
+
+carregarOrdens();
 document.getElementById('busca').addEventListener('input', desenhar);
 document.getElementById('sair').addEventListener('click', async () => {
   await fetch('/agencia/api/admin/sair', { method: 'POST' });

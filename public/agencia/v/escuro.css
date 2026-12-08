@@ -74,7 +74,8 @@ nav a:hover{color:var(--forte)}
 .cel:hover::after{opacity:.35}
 .c0,.c1{grid-column:span 3;min-height:240px}
 .c0{background:linear-gradient(150deg,rgba(59,107,255,.35),var(--vidro) 60%)}
-.c5{grid-column:span 6;min-height:150px;background:linear-gradient(150deg,rgba(183,123,255,.3),var(--vidro) 60%)}
+.c5,.c6{grid-column:span 3}
+.c6{background:linear-gradient(150deg,rgba(183,123,255,.3),var(--vidro) 60%)}
 .num{font-size:.8rem;color:var(--ciano);font-weight:700}
 .cel h3{font-size:1.4rem;margin:44px 0 8px}
 .seta{position:absolute;top:22px;right:24px;font-size:1.3rem;color:var(--forte)}
@@ -146,7 +147,7 @@ details p{margin-top:10px}
   nav{display:none}
   .janela{transform:none}
   .aviso{left:8px}.aviso.dois{right:8px}
-  .bento{grid-template-columns:1fr}.cel,.c0,.c1{grid-column:auto;min-height:0}
+  .bento{grid-template-columns:1fr}.cel,.c0,.c1,.c5,.c6{grid-column:auto;min-height:0}
   .cel h3{margin-top:22px}
   .linha{grid-template-columns:1fr;padding-left:6px}
   .linha::before{left:15px;right:auto;top:0;bottom:0;width:2px;height:auto}
@@ -181,3 +182,24 @@ main.wrap form.funil{margin-top:10px}
 .kanban article h3{font-size:1.05rem;margin-bottom:6px}
 .kanban select{display:block;width:100%;margin-top:10px;padding:8px;border-radius:8px;background:var(--bg2);color:var(--forte);border:1px solid var(--linha)}
 #resumo{margin:8px 0 16px}
+
+.linha .recebe{opacity:1;margin-top:16px}
+.modal{margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:32px;border:1px solid var(--linha);border-radius:22px;background:var(--bg2);color:var(--texto)}
+.modal::backdrop{background:rgba(2,5,18,.75);backdrop-filter:blur(4px)}
+.modal h3{font-size:1.6rem;margin:0 40px 12px 0}
+.modal ul{margin:16px 0 0 20px;display:grid;gap:6px;color:var(--forte)}
+.fechar{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--linha);background:transparent;color:var(--forte);font-size:1.3rem;cursor:pointer}
+.kanban article .btn{width:100%;margin-top:8px}
+.titulo-painel{font-size:1.4rem;margin:40px 0 16px}
+.nova{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;align-items:end}
+.nova .btn{margin-bottom:14px}
+#acesso{color:var(--forte);font-weight:600;overflow-wrap:anywhere;margin-bottom:14px}
+.ordens{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.ordens article{display:grid;gap:8px;padding:18px;border:1px solid var(--linha);border-radius:16px;background:var(--vidro);overflow-wrap:anywhere}
+.ordens h3{font-size:1.1rem}
+.ordens select,.ordens input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--linha);background:var(--bg2);color:var(--forte)}
+.ordens ol{list-style:none;display:grid;gap:8px;margin-top:8px;font-size:.9rem}
+.etapas{list-style:none;display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem}
+.etapas li{padding:4px 10px;border-radius:999px;border:1px solid var(--linha)}
+.etapas .feita{color:var(--forte)}
+.etapas .atual{background:var(--ciano);color:#04102b;font-weight:700}

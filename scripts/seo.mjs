@@ -1,54 +1,10 @@
 // Gera páginas de serviço, privacidade, sitemap, robots, llms.txt e o SEO da inicial.
 // Uso: node scripts/seo.mjs  (rodar de novo após editar os textos)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { S } from './servicos.mjs';
 
 const BASE = 'https://resolutoo.com';
 const HOJE = new Date().toISOString().slice(0, 10);
-
-const S = [
-  { slug: 'software-sob-medida', nome: 'Software sob medida',
-    title: 'Software sob Medida: sistema feito para a sua empresa | Resolutoo',
-    h1: 'Pare de adaptar sua empresa ao sistema. Faça o sistema se adaptar a você.',
-    desc: 'Desenvolvimento de software personalizado: sistemas de gestão, painéis e portais para o seu processo. Peça um orçamento.',
-    intro: 'Planilha que ninguém entende e sistema genérico que obriga a equipe a improvisar custam tempo todos os dias. O software sob medida parte do jeito que você trabalha.',
-    itens: ['Sistemas de gestão de pedidos, estoque, clientes e equipe', 'Painéis com os números que você acompanha', 'Portais para clientes, parceiros e fornecedores', 'Substituição de planilhas e controles manuais'],
-    quando: 'Vale a pena quando o processo é um diferencial do negócio, quando há retrabalho entre ferramentas ou quando o sistema atual não faz o que você precisa.' },
-  { slug: 'integracao-de-sistemas', nome: 'Integração de sistemas',
-    title: 'Integração de Sistemas e APIs: ERP, pagamentos e WhatsApp | Resolutoo',
-    h1: 'Chega de digitar a mesma informação duas vezes',
-    desc: 'Integração de sistemas por API: ERP, pagamentos, WhatsApp, marketplaces e lojas online conversando entre si.',
-    intro: 'Quando os sistemas não conversam, alguém vira a ponte e os erros aparecem. A integração faz o dado entrar uma vez e chegar onde precisa.',
-    itens: ['Integração com ERP e sistemas de gestão', 'Meios de pagamento e conciliação', 'WhatsApp e atendimento', 'Marketplaces, lojas online e APIs de terceiros'],
-    quando: 'Indicada para quem copia pedidos entre telas, confere pagamentos à mão ou descobre tarde que o estoque estava errado.' },
-  { slug: 'manutencao-de-software', nome: 'Manutenção de software',
-    title: 'Manutenção de Software e Sites: correção e evolução | Resolutoo',
-    h1: 'Seu sistema quebrou e quem fez sumiu?',
-    desc: 'Manutenção de sistemas, sites e aplicativos: correção de erros, melhorias e atualização, inclusive de código feito por outras pessoas.',
-    intro: 'Sistema parado é venda perdida. Avaliamos o código e o ambiente, corrigimos o que é urgente e organizamos o que vem depois.',
-    itens: ['Correção de erros', 'Melhorias e novas funções', 'Atualização de dependências e segurança', 'Cuidado com hospedagem, domínio e publicação'],
-    quando: 'Para quem tem um sistema em uso que precisa continuar funcionando e evoluindo.' },
-  { slug: 'criacao-de-sites-e-lojas', nome: 'Sites e lojas online',
-    title: 'Criação de Sites e Lojas Online rápidas | Resolutoo',
-    h1: 'Um site que traz conversa, não só visita',
-    desc: 'Criação de sites, páginas de venda, catálogos e lojas online rápidas no celular, com WhatsApp integrado.',
-    intro: 'A maior parte das visitas chega pelo celular. A página precisa carregar rápido, explicar logo o que você vende e facilitar o contato.',
-    itens: ['Páginas de venda e captação de contatos', 'Catálogos e lojas online', 'Formulários ligados ao WhatsApp e a um painel', 'Estrutura preparada para o Google'],
-    quando: 'Para quem depende de indicação e rede social e quer um endereço próprio para vender.' },
-  { slug: 'desenvolvimento-de-aplicativos', nome: 'Aplicativos',
-    title: 'Desenvolvimento de Aplicativos web e mobile | Resolutoo',
-    h1: 'Sua operação na palma da mão',
-    desc: 'Desenvolvimento de aplicativos web e móveis para clientes, equipe externa e entregadores.',
-    intro: 'Quando o trabalho acontece fora do escritório, a informação precisa acompanhar quem está na rua.',
-    itens: ['Apps para clientes fazerem pedidos ou agendamentos', 'Apps para vendedores e equipe em campo', 'Apps para entregadores', 'Painel web para acompanhar tudo'],
-    quando: 'Para quem organiza equipe ou clientes por mensagens soltas e perde o controle do que foi feito.' },
-  { slug: 'automacao-e-inteligencia-artificial', nome: 'Automação e IA',
-    title: 'Automação de Processos e Inteligência Artificial | Resolutoo',
-    h1: 'O que se repete todo dia não deveria depender de você',
-    desc: 'Automação de processos e inteligência artificial para atendimento, relatórios e tarefas repetitivas.',
-    intro: 'Responder as mesmas perguntas, montar o mesmo relatório e cobrar o mesmo retorno: tarefas assim podem rodar sozinhas, com você no controle.',
-    itens: ['Atendimento automático com passagem para uma pessoa', 'Relatórios e avisos automáticos', 'Leitura e organização de documentos', 'Fluxos entre os sistemas que você já usa'],
-    quando: 'Para equipes pequenas que gastam horas em tarefas manuais.' },
-];
 
 const url = (slug) => `${BASE}/agencia/${slug}`;
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
@@ -124,7 +80,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': [ORG,
 <h2>Quando faz sentido</h2>
 <p>${s.quando}</p>
 <h2>Como começamos</h2>
-<p>Você conta o problema, definimos escopo, prazo e valor, e só então o desenvolvimento começa. <a href="/#orcamento">Peça seu orçamento em três passos</a>.</p>
+<p>Você preenche o formulário, marcamos uma reunião online e enviamos o orçamento. O desenvolvimento só começa depois do contrato. <a href="/#orcamento">Peça seu orçamento em três passos</a>.</p>
 <div class="acoes"><a class="btn" href="/#orcamento">Quero um orçamento</a></div>
 <h2>Veja também</h2>
 <p>${outros.map((o) => `<a href="/agencia/${o.slug}">${o.nome}</a>`).join(' · ')}</p>`));
@@ -132,9 +88,9 @@ ${ld({ '@context': 'https://schema.org', '@graph': [ORG,
 
 const P = [
   ['Quem somos', 'A Resolutoo, agência de desenvolvimento de software, CNPJ 57.602.927/0001-19, é a responsável pelo tratamento dos dados deste site, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018). Esta política vale para o site da agência. A plataforma de lojas tem <a href="/politicas-de-privacidade">políticas próprias</a>.'],
-  ['Dados que coletamos', 'No formulário: nome, empresa (opcional), WhatsApp, serviço desejado, prazo e a descrição que você escrever. De forma automática: endereço IP, usado temporariamente para limitar abusos, e dados de navegação medidos pelo Google Analytics.'],
+  ['Dados que coletamos', 'No formulário: nome, empresa (opcional), WhatsApp, serviço desejado, prazo e a descrição que você escrever. Se você contratar um serviço: o e-mail de acesso à área do cliente e o andamento da sua ordem de serviço. De forma automática: endereço IP, usado temporariamente para limitar abusos, e dados de navegação medidos pelo Google Analytics.'],
   ['Finalidades e bases legais', 'Responder ao seu pedido e preparar uma proposta (consentimento e procedimentos anteriores a um contrato); proteger o site contra spam e ataques (legítimo interesse); medir o uso das páginas (legítimo interesse).'],
-  ['Cookies', 'O Google Analytics grava cookies para contar visitas. Você pode bloqueá-los ou apagá-los no navegador sem perder acesso ao site. A área do administrador usa um cookie de sessão, necessário para o login.'],
+  ['Cookies', 'O Google Analytics grava cookies para contar visitas. Você pode bloqueá-los ou apagá-los no navegador sem perder acesso ao site. A área do cliente e a do administrador usam um cookie de sessão, necessário para o login.'],
   ['Com quem compartilhamos', 'Cloudflare (hospedagem e banco de dados), Google (estatísticas) e WhatsApp/Meta (quando você escolhe conversar por lá). Esses fornecedores podem tratar dados fora do Brasil. Não vendemos dados pessoais.'],
   ['Por quanto tempo guardamos', 'Enquanto forem necessários para o atendimento e a relação comercial, ou para cumprir obrigações legais. Você pode pedir a exclusão a qualquer momento.'],
   ['Segurança', 'Usamos conexão criptografada (HTTPS), acesso restrito por senha ao painel e limite de tentativas. Nenhum sistema é totalmente imune a incidentes.'],
@@ -163,10 +119,6 @@ ${ld({ '@context': 'https://schema.org', '@graph': [ORG,
 <script src="/agencia/app.js" defer></script>
 </head>`;
 h = h.replace(/<head>[\s\S]*<\/head>/, () => cabeca);
-const antigos = ['Software sob medida', 'Integrações', 'Manutenção e suporte', 'Sites e lojas online', 'Aplicativos', 'Automação e IA'];
-antigos.forEach((t, i) => {
-  h = h.replace(`<h3>${t}</h3>`, `<h3><a href="/agencia/${S[i].slug}">${t}</a></h3>`);
-});
 writeFileSync('public/agencia/index.html', h);
 
 writeFileSync('public/agencia/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -179,6 +131,7 @@ writeFileSync('public/agencia/robots.txt', `User-agent: *
 Allow: /
 Disallow: /agencia/admin
 Disallow: /agencia/login
+Disallow: /agencia/cliente
 Disallow: /agencia/api/
 Disallow: /dashboard
 
@@ -186,7 +139,7 @@ Sitemap: ${BASE}/sitemap.xml
 `);
 writeFileSync('public/agencia/llms.txt', `# Resolutoo
 
-> Agência brasileira de desenvolvimento de software personalizado: sistemas, integrações, manutenção, sites, aplicativos e automação com IA. Atendimento em português.
+> Agência brasileira de desenvolvimento de software personalizado: sistemas, integrações, manutenção, sites, aplicativos Android, SaaS e automação com IA. Atendimento em português.
 
 ## Serviços
 ${S.map((s) => `- [${s.nome}](${url(s.slug)}): ${s.desc}`).join('\n')}
