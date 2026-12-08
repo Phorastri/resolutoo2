@@ -37,7 +37,7 @@ export default {
       return proteger(await env.ASSETS.fetch(new URL('/agencia' + pathname, url)));
     }
     if (pathname === '/' || pathname === '/agencia' || pathname.startsWith('/agencia/')) {
-      const caminho = pathname === '/' || pathname === '/agencia' ? '/agencia/' : pathname;
+      const caminho = pathname === '/' || pathname === '/agencia' ? '/agencia/v/escuro' : pathname;
       return proteger(await env.ASSETS.fetch(new Request(new URL(caminho + url.search, url), request)));
     }
 

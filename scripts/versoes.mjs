@@ -94,7 +94,11 @@ const final = `<section class="sec chamada">
 </section>`;
 
 // ---------- ESCURO: estúdio de software com IA ----------
-const escuro = `${cabeca('escuro', 'Resolutoo — do problema ao sistema funcionando')}
+const HEAD_SEO = pegar(/<head>[\s\S]*?<\/head>/).replace('/agencia/styles.css', '/agencia/v/escuro.css');
+const escuro = `<!doctype html>
+<html lang="pt-BR">
+${HEAD_SEO}
+<body>
 <div class="ceu" aria-hidden="true"><i></i><i></i><i></i></div>
 ${topo}
 <main>
