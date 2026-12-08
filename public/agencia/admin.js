@@ -45,7 +45,7 @@ function cartao(s, pai) {
   if (s.prazo) el('p', `Prazo: ${s.prazo}`, card);
   if (s.detalhes) el('p', s.detalhes, card);
   if (s.email) {
-    el('p', `Conta: ${s.email}`, card);
+    el('p', `Conta: ${s.email}${s.confirmado ? '' : ' (e-mail não confirmado)'}`, card);
     botaoSenha(card, s);
   }
   const a = el('a', `WhatsApp ${s.telefone}`, card);
@@ -91,7 +91,7 @@ function desenhar() {
 async function carregar() {
   try {
     const r = await fetch('/agencia/api/admin/solicitacoes');
-    if (r.status === 401) return location.replace('/agencia/login');
+    if (r.status === 401 || r.status === 403) return location.replace('/agencia/login');
     if (!r.ok) throw new Error();
     todas = (await r.json()).solicitacoes;
     desenhar();
@@ -183,7 +183,7 @@ nova.addEventListener('submit', async (e) => {
 carregarOrdens();
 document.getElementById('busca').addEventListener('input', desenhar);
 document.getElementById('sair').addEventListener('click', async () => {
-  await fetch('/agencia/api/admin/sair', { method: 'POST' });
+  await fetch('/agencia/api/auth/sign-out', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
   location.assign('/agencia/login');
 });
 carregar();

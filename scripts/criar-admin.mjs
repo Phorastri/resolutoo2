@@ -1,6 +1,6 @@
 // Cria um admin ou troca a senha. Uso: node scripts/criar-admin.mjs [--local]
 import { execFileSync } from 'node:child_process';
-import { pbkdf2Sync, randomBytes } from 'node:crypto';
+import { pbkdf2Sync, randomBytes, randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
 
 const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
@@ -30,8 +30,15 @@ if (senha !== repetida) parar('As senhas não conferem.');
 
 const salt = randomBytes(16);
 const hash = pbkdf2Sync(senha, salt, 100000, 32, 'sha256').toString('hex');
+const senhaGuardada = salt.toString("hex") + ":" + hash;
+const dono = "(SELECT id FROM \"user\" WHERE email = '" + email + "')";
 // Trocar a senha também encerra as sessões abertas.
-const sql = `INSERT INTO usuarios (email, role, salt, hash) VALUES ('${email}', 'admin', '${salt.toString('hex')}', '${hash}') ON CONFLICT(email) DO UPDATE SET salt = excluded.salt, hash = excluded.hash; DELETE FROM sessoes WHERE usuario_id = (SELECT id FROM usuarios WHERE email = '${email}');`;
+const sql = [
+  "INSERT INTO \"user\" (id, name, email, emailVerified, createdAt, updatedAt, role) VALUES ('" + randomUUID() + "', 'Admin', '" + email + "', 1, datetime('now'), datetime('now'), 'admin') ON CONFLICT(email) DO UPDATE SET role = 'admin'",
+  "DELETE FROM account WHERE userId = " + dono,
+  "INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) SELECT '" + randomUUID() + "', id, 'credential', id, '" + senhaGuardada + "', datetime('now'), datetime('now') FROM \"user\" WHERE email = '" + email + "'",
+  "DELETE FROM session WHERE userId = " + dono,
+].join("; ") + ";";
 
 execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'resolutoo-leads',
   process.argv.includes('--local') ? '--local' : '--remote', '--yes', '--command', sql], { stdio: ['ignore', 'ignore', 'inherit'] });

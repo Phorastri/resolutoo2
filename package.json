@@ -12,5 +12,8 @@
   "type": "commonjs",
   "devDependencies": {
     "wrangler": "^4.171.1"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.30"
   }
 }

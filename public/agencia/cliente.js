@@ -86,12 +86,8 @@ form.addEventListener('submit', async (e) => {
   const erro = document.getElementById('erro');
   erro.textContent = '';
   try {
-    const r = await fetch('/agencia/api/cliente/entrar', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
-    });
-    if (!r.ok) return (erro.textContent = (await r.json()).erro);
+    const r = await postar('sign-in/email', { email: form.email.value.trim(), password: form.senha.value });
+    if (!r.ok) return (erro.textContent = r.status === 429 ? 'Muitas tentativas. Aguarde 15 minutos.' : 'E-mail ou senha incorretos.');
     form.reset();
     ultimo = null;
     iniciar();
@@ -100,7 +96,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 sair.addEventListener('click', async () => {
-  await fetch('/agencia/api/cliente/sair', { method: 'POST' });
+  await postar('sign-out', {});
   sessionStorage.removeItem('mensagem');
   location.reload();
 });
@@ -112,7 +108,7 @@ const redefinir = document.getElementById('redefinir');
 const erroLogin = document.getElementById('erro');
 const SUPORTE = 'https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Esqueci%20a%20senha%20da%20%C3%A1rea%20do%20cliente.';
 
-const postar = (caminho, dados) => fetch(`/agencia/api/cliente/${caminho}`, {
+const postar = (caminho, dados) => fetch(`/agencia/api/auth/${caminho}`, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify(dados),
@@ -121,16 +117,16 @@ const postar = (caminho, dados) => fetch(`/agencia/api/cliente/${caminho}`, {
 document.getElementById('esqueci').addEventListener('click', async () => {
   const email = form.email.value.trim();
   if (!email) return (erroLogin.textContent = 'Digite seu e-mail acima.');
-  const r = await postar('recuperar', { email });
-  const corpo = await r.json();
-  if (corpo.whatsapp) return location.assign(SUPORTE);
-  erroLogin.textContent = r.ok ? 'Se houver conta com esse e-mail, o link chega em instantes.' : corpo.erro;
+  const { email: ativo } = await (await fetch('/agencia/api/config')).json();
+  if (!ativo) return location.assign(SUPORTE);
+  const r = await postar('request-password-reset', { email, redirectTo: '/agencia/cliente' });
+  erroLogin.textContent = r.ok ? 'Se houver conta com esse e-mail, o link chega em instantes.' : 'Muitas tentativas. Aguarde 15 minutos.';
 });
 
 redefinir.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const r = await postar('redefinir', { token: redefinir.dataset.token, senha: redefinir.senha.value });
-  if (!r.ok) return (document.getElementById('erro-nova').textContent = (await r.json()).erro);
+  const r = await postar('reset-password', { token: redefinir.dataset.token, newPassword: redefinir.senha.value });
+  if (!r.ok) return (document.getElementById('erro-nova').textContent = 'Link vencido ou senha curta. Peça outro link.');
   redefinir.hidden = true;
   mostrarLogin();
   erroLogin.textContent = 'Senha trocada. Entre com a nova.';
@@ -142,7 +138,17 @@ if (mensagem) {
   document.getElementById('recebido').hidden = false;
 }
 
-const token = /^#redefinir=([0-9a-f]{64})$/.exec(location.hash)?.[1];
+document.getElementById('trocar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const r = await postar('change-password', { currentPassword: f.atual.value, newPassword: f.nova.value, revokeOtherSessions: true });
+  document.getElementById('troca-aviso').textContent = r.ok ? 'Senha trocada.' : 'Confira a senha atual.';
+  if (r.ok) f.reset();
+});
+
+// O link do e-mail volta para cá com ?token=…
+const token = new URLSearchParams(location.search).get('token');
+if (location.hash === '#esqueci') document.getElementById('erro').textContent = 'Digite seu e-mail e toque em "Esqueci a senha".';
 if (token) {
   history.replaceState(null, '', location.pathname);
   redefinir.dataset.token = token;

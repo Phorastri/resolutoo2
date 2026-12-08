@@ -1,4 +1,5 @@
-import { apiAdmin, apiCliente, contaDoPedido } from './admin.js';
+import { apiAdmin, apiCliente, json, origemErrada, texto, usuarioDaSessao } from './admin.js';
+import { criarAuth, emailAtivo } from './auth.js';
 
 // Só a página inicial e /agencia/* são nossos. Todo o resto de resolutoo.com
 // segue para a origem (o SaaS na Vercel), sem alteração.
@@ -26,13 +27,19 @@ function proteger(resposta) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
 
-    if (pathname === '/agencia/api/lead') return proteger(await salvarLead(request, env));
-    if (pathname.startsWith('/agencia/api/admin/')) return proteger(await apiAdmin(request, env, pathname.slice(19)));
-    if (pathname.startsWith('/agencia/api/cliente/')) return proteger(await apiCliente(request, env, pathname.slice(21)));
+    if (pathname === '/agencia/api/config') return proteger(json(200, { email: emailAtivo(env) }));
+    if (pathname.startsWith('/agencia/api/')) {
+      const auth = criarAuth(env, url.origin, ctx);
+      if (pathname.startsWith('/agencia/api/auth/')) return proteger(await auth.handler(request));
+      if (pathname === '/agencia/api/lead') return proteger(await salvarLead(request, env, auth));
+      if (pathname.startsWith('/agencia/api/admin/')) return proteger(await apiAdmin(request, env, auth, pathname.slice(19)));
+      if (pathname.startsWith('/agencia/api/cliente/')) return proteger(await apiCliente(request, env, auth, pathname.slice(21)));
+      return proteger(json(404, { erro: 'não encontrado' }));
+    }
 
     if (['/robots.txt', '/sitemap.xml', '/llms.txt'].includes(pathname)) {
       return proteger(await env.ASSETS.fetch(new URL('/agencia' + pathname, url)));
@@ -54,49 +61,41 @@ export default {
   },
 };
 
-const resposta = (status, corpo) => Response.json(corpo, { status });
-
-async function salvarLead(request, env) {
-  if (request.method !== 'POST') return resposta(405, { erro: 'método' });
-  const origem = request.headers.get('origin');
-  if (origem && origem !== new URL(request.url).origin) return resposta(403, { erro: 'origem' });
+async function salvarLead(request, env, auth) {
+  if (request.method !== 'POST') return json(405, { erro: 'método' });
+  if (origemErrada(request)) return json(403, { erro: 'origem' });
+  const usuario = await usuarioDaSessao(request, auth);
+  if (!usuario) return json(401, { erro: 'Entre na sua conta para enviar.' });
 
   const bruto = await request.text();
-  if (bruto.length > 5000) return resposta(413, { erro: 'tamanho' });
+  if (bruto.length > 5000) return json(413, { erro: 'tamanho' });
   let d;
   try {
     d = JSON.parse(bruto);
   } catch {
-    return resposta(400, { erro: 'json' });
+    return json(400, { erro: 'json' });
   }
-  if (d?.site) return resposta(200, { ok: true }); // campo isca preenchido = robô
+  if (d?.site) return json(200, { ok: true }); // campo isca preenchido = robô
 
-  const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const nome = texto(d?.nome, 80);
   const telefone = texto(d?.telefone, 20).replace(/\D/g, '');
   const servico = texto(d?.servico, 60);
   if (!nome || telefone.length < 10 || telefone.length > 13 || !servico || d.consentimento !== 'on') {
-    return resposta(400, { erro: 'campos' });
+    return json(400, { erro: 'Confira os campos do formulário.' });
   }
 
   // Limite de envios por IP, contra spam.
-  await env.DB.prepare('DELETE FROM tentativas WHERE em < ?').bind(Math.floor(Date.now() / 1000) - 900).run();
-  const chave = 'lead:' + (request.headers.get('cf-connecting-ip') || 'local');
   const agora = Math.floor(Date.now() / 1000);
+  const chave = 'lead:' + (request.headers.get('cf-connecting-ip') || 'local');
+  await env.DB.prepare('DELETE FROM tentativas WHERE em < ?').bind(agora - 900).run();
   await env.DB.prepare('INSERT INTO tentativas (ip, em) VALUES (?, ?)').bind(chave, agora).run();
-  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM tentativas WHERE ip = ? AND em > ?')
-    .bind(chave, agora - 900).first();
-  if (n > 5) return resposta(429, { erro: 'limite' });
-
-  const conta = await contaDoPedido(request, env, d, nome);
-  if (conta.erro) return resposta(400, { erro: conta.erro });
+  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM tentativas WHERE ip = ?').bind(chave).first();
+  if (n > 5) return json(429, { erro: 'Muitos envios. Aguarde 15 minutos.' });
 
   await env.DB.prepare(
     'INSERT INTO leads (nome, empresa, telefone, servico, prazo, detalhes, cliente_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
-    .bind(nome, texto(d.empresa, 100), telefone, servico, texto(d.prazo, 40), texto(d.detalhes, 800), conta.id)
+    .bind(nome, texto(d.empresa, 100), telefone, servico, texto(d.prazo, 40), texto(d.detalhes, 800), usuario.id)
     .run();
-  const r = resposta(201, { ok: true });
-  if (conta.cookie) r.headers.set('set-cookie', conta.cookie);
-  return r;
+  return json(201, { ok: true });
 }

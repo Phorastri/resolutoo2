@@ -17,11 +17,12 @@ npx wrangler deploy
 
 Para publicar em outra conta, troque `account_id` e `database_id` em `wrangler.jsonc`.
 
-## Recuperação de senha por e-mail
+## Autenticação
 
-1. No painel da Cloudflare, assine o Workers Paid (necessário para enviar a qualquer cliente).
-2. Compute > Email Service > Email Sending > Onboard Domain > resolutoo.com.
-   Atenção: se não houver DMARC, a Cloudflare cria um com `p=reject`. Confira antes se algum outro serviço envia e-mail como @resolutoo.com.
-3. Em `wrangler.jsonc`, troque `EMAIL_ATIVO` para `sim` e publique (`npx.cmd wrangler deploy`).
+Better Auth sobre o D1 (src/auth.js). Papéis: admin e cliente. O segredo BETTER_AUTH_SECRET fica em
+`wrangler secret put` (local: .dev.vars). Admin novo ou senha: `node scripts/criar-admin.mjs`.
 
-Sem isso, "Esqueci a senha" abre o WhatsApp e o admin gera uma senha nova no painel (botão na ordem de serviço).
+## Recuperação de senha por e-mail (conta Killerkoll, Workers Paid)
+
+1. Com o domínio ativo na conta: Compute > Email Service > Email Sending > Onboard Domain > resolutoo.com.
+2. Em wrangler.jsonc, troque EMAIL_ATIVO para "sim" e publique.

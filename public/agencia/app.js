@@ -40,6 +40,20 @@ function validar() {
   return true;
 }
 
+async function entrarOuCadastrar(email, password, name) {
+  const chamar = (caminho, corpo) => fetch(`/agencia/api/auth/${caminho}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  let r = await chamar('sign-in/email', { email, password });
+  if (r.status === 401) r = await chamar('sign-up/email', { email, password, name });
+  if (r.ok) return null;
+  if (r.status === 429) return 'Muitas tentativas. Aguarde 15 minutos.';
+  if (r.status === 422) return 'Esse e-mail já tem conta. Use a mesma senha ou recupere o acesso na área do cliente.';
+  return 'Não foi possível criar a conta. Confira o e-mail e a senha.';
+}
+
 // Quem já está logado não precisa preencher a conta de novo.
 fetch('/agencia/api/cliente/eu').then((r) => (r.ok ? r.json() : null)).then((c) => {
   if (!c) return;
@@ -70,14 +84,24 @@ form.addEventListener('submit', async (e) => {
   avancar.disabled = true;
   erro.textContent = '';
   try {
+    // A senha vai só para o login, nunca junto com o pedido.
+    const { email, senha, ...pedido } = dados;
+    if (email) {
+      const recusa = await entrarOuCadastrar(email.trim(), senha, dados.nome.trim());
+      if (recusa) {
+        erro.textContent = recusa;
+        avancar.disabled = false;
+        return;
+      }
+    }
     const r = await fetch('/agencia/api/lead', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(dados),
+      body: JSON.stringify(pedido),
     });
     if (!r.ok) {
       const { erro: motivo } = await r.json();
-      erro.textContent = r.status === 429 ? 'Muitos envios. Aguarde 15 minutos ou chame no WhatsApp.' : motivo;
+      erro.textContent = motivo;
       avancar.disabled = false;
       return;
     }

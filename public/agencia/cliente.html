@@ -41,6 +41,15 @@
     <h3 class="titulo-painel">Seus pedidos de orçamento</h3>
     <div class="ordens" id="pedidos"></div>
     <div class="acoes"><a class="btn mini fantasma" href="/#orcamento">Fazer novo pedido</a></div>
+    <details style="max-width:420px;margin-top:32px">
+      <summary>Trocar minha senha</summary>
+      <form id="trocar">
+        <label class="campo">Senha atual<input name="atual" type="password" autocomplete="current-password" required></label>
+        <label class="campo">Nova senha (mínimo 8)<input name="nova" type="password" autocomplete="new-password" minlength="8" maxlength="200" required></label>
+        <p id="troca-aviso" role="status"></p>
+        <button class="btn mini">Salvar</button>
+      </form>
+    </details>
   </section>
 </main>
 </body>
