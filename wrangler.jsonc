@@ -12,6 +12,9 @@
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "resolutoo-leads", "database_id": "05dd0ee9-da6d-47a6-95f6-8393e86b863a" }
+  ],
+  "routes": [
+    { "pattern": "resolutoo.com/*", "zone_name": "resolutoo.com" },
+    { "pattern": "www.resolutoo.com/*", "zone_name": "resolutoo.com" }
   ]
-  // As rotas de resolutoo.com entram quando a zona estiver ativa nesta conta.
 }
