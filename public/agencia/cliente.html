@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Área do cliente — Resolutoo</title>
+<title>Acompanhar minhas solicitações — Resolutoo</title>
 <link rel="icon" href="/agencia/marca.png">
 <link rel="stylesheet" href="/agencia/v/escuro.css">
 <script src="/agencia/cliente.js" defer></script>
@@ -16,12 +16,21 @@
 </div></header>
 <main class="wrap" style="padding-block:48px 96px">
   <form id="login" class="funil" style="max-width:420px" hidden>
-    <h2>Área do cliente</h2>
-    <p>Acompanhe seus pedidos e ordens de serviço. Ainda não tem conta? <a href="/#orcamento">Peça um orçamento</a>.</p>
+    <h2>Acompanhar minhas solicitações</h2>
+    <p>Ainda não tem cadastro? <a href="#cadastro">Crie um cadastro, abra uma ordem de serviço e acompanhe</a>.</p>
     <label class="campo">E-mail<input name="email" type="email" autocomplete="username" required></label>
     <label class="campo">Senha<input name="senha" type="password" autocomplete="current-password" required></label>
     <p id="erro" role="alert"></p>
     <div class="acoes"><button class="btn">Entrar</button><button type="button" class="btn fantasma" id="esqueci">Esqueci a senha</button></div>
+  </form>
+  <form id="cadastro" class="funil" style="max-width:420px" hidden>
+    <h2>Criar cadastro</h2>
+    <p>Crie um cadastro, abra uma ordem de serviço e acompanhe. Já tem conta? <a href="#entrar">Entrar</a>.</p>
+    <label class="campo">Nome<input name="nome" autocomplete="name" maxlength="80" required></label>
+    <label class="campo">E-mail<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+    <label class="campo">Senha (mínimo 8 caracteres)<input name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="200" required></label>
+    <p id="erro-cadastro" role="alert"></p>
+    <div class="acoes"><button class="btn">Criar cadastro</button></div>
   </form>
   <form id="redefinir" class="funil" style="max-width:420px" hidden>
     <h2>Nova senha</h2>
@@ -34,13 +43,14 @@
     <p id="recebido" hidden>Pedido recebido! Vamos marcar uma reunião online. <a class="btn mini" id="avisar-wa" target="_blank" rel="noopener">Avisar no WhatsApp</a></p>
     <p id="resumo" role="status"></p>
     <div class="acoes" style="margin:0 0 24px">
+      <button type="button" class="btn mini" data-novo>Fazer novo pedido</button>
       <button class="btn mini fantasma" id="avisar" hidden>Ativar avisos no navegador</button>
-      <a class="btn mini" href="https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Preciso%20de%20suporte%20na%20minha%20ordem%20de%20servi%C3%A7o." target="_blank" rel="noopener">Falar com o suporte</a>
+      <a class="btn mini fantasma" href="https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Preciso%20de%20suporte%20na%20minha%20ordem%20de%20servi%C3%A7o." target="_blank" rel="noopener">Falar com o suporte</a>
     </div>
     <div class="ordens" id="ordens"></div>
     <h3 class="titulo-painel">Seus pedidos de orçamento</h3>
     <div class="ordens" id="pedidos"></div>
-    <div class="acoes"><a class="btn mini fantasma" href="/#orcamento">Fazer novo pedido</a></div>
+    <div class="acoes"><button type="button" class="btn" data-novo>Fazer novo pedido</button></div>
     <details style="max-width:420px;margin-top:32px">
       <summary>Trocar minha senha</summary>
       <form id="trocar">
@@ -51,6 +61,50 @@
       </form>
     </details>
   </section>
+  <dialog id="novo" class="modal" aria-label="Novo pedido de orçamento">
+    <button type="button" class="fechar" aria-label="Fechar">×</button>
+    <h3>Novo pedido de orçamento</h3>
+    <div class="barra" aria-hidden="true"><i></i></div>
+    <form id="pedido" novalidate>
+      <fieldset data-passo>
+        <legend>1 de 3 — O que você precisa?</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="servico" value="Software sob medida" required><span>Software sob medida</span></label>
+          <label><input type="radio" name="servico" value="SaaS ou produto digital"><span>SaaS ou produto digital</span></label>
+          <label><input type="radio" name="servico" value="Integração"><span>Integração</span></label>
+          <label><input type="radio" name="servico" value="Manutenção"><span>Manutenção</span></label>
+          <label><input type="radio" name="servico" value="Site ou loja online"><span>Site ou loja online</span></label>
+          <label><input type="radio" name="servico" value="Aplicativo"><span>Aplicativo</span></label>
+          <label><input type="radio" name="servico" value="Automação ou IA"><span>Automação ou IA</span></label>
+        </div>
+      </fieldset>
+      <fieldset data-passo hidden>
+        <legend>2 de 3 — Sobre o projeto</legend>
+        <label class="campo">Quando quer começar?
+          <select name="prazo" required>
+            <option value="">Escolha</option>
+            <option>O quanto antes</option>
+            <option>Em até 1 mês</option>
+            <option>Em 1 a 3 meses</option>
+            <option>Só pesquisando</option>
+          </select>
+        </label>
+        <label class="campo">Conte em poucas palavras (opcional)<textarea name="detalhes" rows="4" maxlength="800"></textarea></label>
+      </fieldset>
+      <fieldset data-passo hidden>
+        <legend>3 de 3 — Seu contato</legend>
+        <label class="campo">Nome<input name="nome" autocomplete="name" maxlength="80" required></label>
+        <label class="campo">Empresa (opcional)<input name="empresa" autocomplete="organization" maxlength="100"></label>
+        <label class="campo">WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
+        <label class="aceite"><input type="checkbox" name="consentimento" required><span>Autorizo a Resolutoo a guardar estes dados e entrar em contato, conforme o <a href="/agencia/privacidade" target="_blank">aviso de privacidade</a>.</span></label>
+      </fieldset>
+      <p id="erro-pedido" role="alert"></p>
+      <div class="acoes">
+        <button type="button" class="btn vazado" id="voltar" hidden>Voltar</button>
+        <button class="btn" id="avancar">Continuar</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 </body>
 </html>

@@ -25,14 +25,14 @@ const PROJ = [
 const PASSOS = [
   ['Orçamento', 'Preencha o formulário. Depois marcamos uma reunião online para entender o projeto e gerar o seu orçamento.', '<a class="btn mini" href="#orcamento">Orçamento gratuito</a>'],
   ['Proposta e contrato', 'Você recebe por escrito o escopo, o prazo e o valor. Com tudo aprovado, assinamos o contrato.', ''],
-  ['Desenvolvimento', 'Acompanhe sua ordem de serviço em tempo real na nossa plataforma, com avisos a cada etapa. Precisou de ajuda? Fale com o nosso suporte.', '<a class="btn mini fantasma" href="/agencia/cliente">Login do cliente</a>'],
+  ['Desenvolvimento', 'Acompanhe sua ordem de serviço em tempo real na nossa plataforma, com avisos a cada etapa. Precisou de ajuda? Fale com o nosso suporte.', '<a class="btn mini fantasma" href="/agencia/cliente">Acompanhar minhas solicitações</a>'],
   ['Entrega e garantia', 'Publicamos e fazemos uma reunião para demonstrar o produto. Ajustamos detalhes dentro do escopo e você fica com 90 dias de garantia.', ''],
 ];
 
 const rodape = `<footer class="rodape"><div class="sec">
 <span>© Resolutoo · CNPJ 57.602.927/0001-19</span>
 ${S.map((s) => `<a href="/agencia/${s.slug}">${s.curto}</a>`).join('\n')}
-<a href="/agencia/cliente">Área do cliente</a>
+<a href="/agencia/cliente">Acompanhar minhas solicitações</a>
 <a href="/planos">Plataforma de lojas</a>
 <a href="/agencia/privacidade">Privacidade</a>
 </div></footer>
@@ -43,7 +43,7 @@ ${CONTATOS}
 
 const topo = `<header class="topo"><div class="sec">
 <a class="marca" href="/"><img src="/agencia/marca.png" alt="" width="36" height="36"><span>resolutoo</span></a>
-<nav><a href="#servicos">Serviços</a><a href="#processo">Como funciona</a><a href="#projetos">Projetos</a><a href="#duvidas">Dúvidas</a><a href="/agencia/cliente">Área do cliente</a></nav>
+<nav><a href="#servicos">Serviços</a><a href="#processo">Como funciona</a><a href="#projetos">Projetos</a><a href="#duvidas">Dúvidas</a><a href="/agencia/cliente">Acompanhar minhas solicitações</a></nav>
 <a class="btn mini" href="#orcamento">Orçamento gratuito</a>
 </div></header>`;
 

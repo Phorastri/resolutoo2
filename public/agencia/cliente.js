@@ -1,4 +1,5 @@
 const form = document.getElementById('login');
+const cadastro = document.getElementById('cadastro');
 const area = document.getElementById('area');
 const sair = document.getElementById('sair');
 const avisar = document.getElementById('avisar');
@@ -18,7 +19,9 @@ const data = (d) => new Date(d.replace(' ', 'T') + 'Z').toLocaleString('pt-BR');
 function mostrarLogin() {
   clearInterval(relogio);
   area.hidden = sair.hidden = true;
-  form.hidden = false;
+  const criando = location.hash === '#cadastro';
+  cadastro.hidden = !criando;
+  form.hidden = criando;
 }
 
 const PEDIDO = { novo: 'Recebido', contato: 'Em contato', proposta: 'Proposta enviada', fechado: 'Aprovado', perdido: 'Encerrado' };
@@ -61,7 +64,7 @@ async function carregar() {
     if (!r.ok) throw new Error();
     const { ordens, solicitacoes } = await r.json();
     desenharPedidos(solicitacoes);
-    form.hidden = true;
+    form.hidden = cadastro.hidden = true;
     area.hidden = sair.hidden = false;
     avisar.hidden = !('Notification' in window) || Notification.permission !== 'default';
     desenhar(ordens);
@@ -106,7 +109,7 @@ avisar.addEventListener('click', async () => {
 });
 const redefinir = document.getElementById('redefinir');
 const erroLogin = document.getElementById('erro');
-const SUPORTE = 'https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Esqueci%20a%20senha%20da%20%C3%A1rea%20do%20cliente.';
+const SUPORTE = 'https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Esqueci%20a%20minha%20senha.';
 
 const postar = (caminho, dados) => fetch(`/agencia/api/auth/${caminho}`, {
   method: 'POST',
@@ -144,6 +147,94 @@ document.getElementById('trocar').addEventListener('submit', async (e) => {
   const r = await postar('change-password', { currentPassword: f.atual.value, newPassword: f.nova.value, revokeOtherSessions: true });
   document.getElementById('troca-aviso').textContent = r.ok ? 'Senha trocada.' : 'Confira a senha atual.';
   if (r.ok) f.reset();
+});
+
+// Entrar e criar cadastro na mesma tela.
+window.addEventListener('hashchange', () => {
+  if (area.hidden && redefinir.hidden) mostrarLogin();
+});
+
+cadastro.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const erro = document.getElementById('erro-cadastro');
+  erro.textContent = '';
+  const r = await postar('sign-up/email', { name: cadastro.nome.value.trim(), email: cadastro.email.value.trim(), password: cadastro.senha.value });
+  if (!r.ok) {
+    erro.textContent = r.status === 422 ? 'Esse e-mail já tem cadastro. Toque em "Entrar".'
+      : r.status === 429 ? 'Muitas tentativas. Aguarde 15 minutos.' : 'Confira o e-mail e a senha.';
+    return;
+  }
+  cadastro.reset();
+  history.replaceState(null, '', location.pathname);
+  iniciar();
+  abrirPedido(); // conta criada: já abre o pedido
+});
+
+// Novo pedido em etapas, numa janela da própria área.
+const janela = document.getElementById('novo');
+const pedido = document.getElementById('pedido');
+const passos = [...pedido.querySelectorAll('[data-passo]')];
+const voltar = document.getElementById('voltar');
+const avancar = document.getElementById('avancar');
+const erroPedido = document.getElementById('erro-pedido');
+let passo = 0;
+
+function mostrarPasso(n) {
+  passo = n;
+  passos.forEach((p, i) => (p.hidden = i !== n));
+  voltar.hidden = n === 0;
+  avancar.textContent = n === passos.length - 1 ? 'Enviar pedido' : 'Continuar';
+  janela.querySelector('.barra i').style.width = `${((n + 1) / passos.length) * 100}%`;
+  erroPedido.textContent = '';
+}
+
+async function abrirPedido() {
+  pedido.reset();
+  avancar.disabled = false;
+  mostrarPasso(0);
+  janela.showModal();
+  const r = await fetch('/agencia/api/cliente/eu');
+  if (r.ok && !pedido.nome.value) pedido.nome.value = (await r.json()).nome;
+}
+
+document.querySelectorAll('[data-novo]').forEach((b) => b.addEventListener('click', abrirPedido));
+janela.querySelector('.fechar').addEventListener('click', () => janela.close());
+voltar.addEventListener('click', () => mostrarPasso(passo - 1));
+
+pedido.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const invalido = [...passos[passo].querySelectorAll('[required]')].find((x) => !x.checkValidity());
+  if (invalido) {
+    erroPedido.textContent = passo === 0 ? 'Escolha uma opção para continuar.' : 'Preencha os campos obrigatórios e marque a autorização.';
+    return invalido.focus();
+  }
+  if (passo < passos.length - 1) return mostrarPasso(passo + 1);
+
+  const dados = Object.fromEntries(new FormData(pedido));
+  avancar.disabled = true;
+  const r = await fetch('/agencia/api/lead', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(dados),
+  }).catch(() => null);
+  if (!r?.ok) {
+    erroPedido.textContent = (await r?.json().catch(() => null))?.erro || 'Não foi possível enviar. Tente de novo.';
+    avancar.disabled = false;
+    return;
+  }
+  janela.close();
+  const aviso = [
+    'Olá! Fiz um pedido de orçamento no site da Resolutoo.',
+    `Nome: ${dados.nome.trim()}`,
+    `Preciso de: ${dados.servico}`,
+    `Prazo: ${dados.prazo}`,
+    dados.detalhes.trim() && `Detalhes: ${dados.detalhes.trim()}`,
+  ].filter(Boolean).join('\n');
+  sessionStorage.setItem('mensagem', aviso);
+  document.getElementById('avisar-wa').href = `https://wa.me/5583987516699?text=${encodeURIComponent(aviso)}`;
+  document.getElementById('recebido').hidden = false;
+  await carregar();
+  scrollTo({ top: 0 });
 });
 
 // O link do e-mail volta para cá com ?token=…

@@ -90,7 +90,7 @@ export async function apiAdmin(request, env, auth, caminho) {
 export async function apiCliente(request, env, auth, caminho) {
   const c = await usuarioDaSessao(request, auth);
   if (!c) return json(401, { erro: 'Entre novamente.' });
-  if (caminho === 'eu' && request.method === 'GET') return json(200, { email: c.email, role: c.role });
+  if (caminho === 'eu' && request.method === 'GET') return json(200, { email: c.email, nome: c.name, role: c.role });
   if (caminho === 'ordens' && request.method === 'GET') {
     const { results } = await env.DB.prepare(
       'SELECT id, servico, prazo, detalhes, status, criado_em FROM leads WHERE cliente_id = ? ORDER BY id DESC LIMIT 100',

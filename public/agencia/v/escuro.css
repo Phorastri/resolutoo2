@@ -206,3 +206,5 @@ main.wrap form.funil{margin-top:10px}
 .ja{margin-bottom:14px}
 #recebido{margin-bottom:20px;color:var(--forte);font-weight:600}
 #recebido .btn{margin-left:8px}
+/* No celular o topo mostra só o acompanhamento */
+@media(max-width:900px){.topo nav{display:flex}.topo nav a{display:none}.topo nav a[href="/agencia/cliente"]{display:block;font-size:.8rem;line-height:1.25;text-align:right;max-width:13em;color:var(--ciano)}}
