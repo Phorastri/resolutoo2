@@ -74,7 +74,7 @@ const meta = (title, desc, link) => `<meta charset="utf-8">
 <meta name="theme-color" content="#0a1740">
 <link rel="icon" href="/agencia/marca.png">
 <link rel="apple-touch-icon" href="/agencia/marca.png">
-<link rel="stylesheet" href="/agencia/styles.css">
+<link rel="stylesheet" href="/agencia/v/escuro.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WPPFXS1CG1"></script>
 <script src="/agencia/ga.js" defer></script>`;
 

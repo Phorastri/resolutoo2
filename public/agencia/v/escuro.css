@@ -155,3 +155,29 @@ details p{margin-top:10px}
 }
 @media(max-width:520px){.topo .btn.mini{display:none}.quadro p{font-size:.62rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Páginas internas (serviços, privacidade, login, painel) no mesmo visual */
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px}
+.topo .wrap{display:flex;align-items:center;gap:24px;padding-block:14px}
+.btn.pequeno{padding:10px 16px;font-size:.88rem}
+body>footer:not(.rodape){border-top:1px solid var(--linha);padding:32px 0 96px;margin-top:40px}
+body>footer:not(.rodape) .wrap{display:flex;flex-wrap:wrap;gap:14px 22px;font-size:.88rem}
+body>footer:not(.rodape) span{width:100%}
+body>footer:not(.rodape) a{color:var(--texto)}
+.texto{max-width:820px;padding-block:56px 40px}
+.texto>p:first-child{font-size:.9rem;margin-bottom:18px}
+.texto>p:first-child a{color:var(--texto)}
+.texto h1{font-size:clamp(2.1rem,5.5vw,3.6rem);background:linear-gradient(100deg,var(--forte) 40%,var(--ciano) 75%,var(--lilas));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:22px}
+.texto h2{font-size:1.35rem;max-width:none;margin:40px 0 12px}
+.texto ul{list-style:none;display:grid;gap:10px}
+.texto li{position:relative;padding:14px 16px 14px 42px;border:1px solid var(--linha);border-radius:12px;background:var(--vidro);color:var(--forte)}
+.texto li::before{content:"";position:absolute;left:16px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--ciano);box-shadow:0 0 10px var(--ciano)}
+.texto .acoes{margin-top:24px}
+main.wrap form.funil{margin-top:10px}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:14px;overflow-x:auto;align-items:start;padding-bottom:12px}
+.kanban section{padding:12px;border:1px solid var(--linha);border-radius:16px;background:rgba(255,255,255,.03);min-height:220px}
+.kanban h2{font-size:1rem;margin-bottom:12px;max-width:none}
+.kanban article{padding:14px;margin-bottom:10px;border:1px solid var(--linha);border-radius:12px;background:var(--vidro);cursor:grab;overflow-wrap:anywhere;font-size:.92rem}
+.kanban article h3{font-size:1.05rem;margin-bottom:6px}
+.kanban select{display:block;width:100%;margin-top:10px;padding:8px;border-radius:8px;background:var(--bg2);color:var(--forte);border:1px solid var(--linha)}
+#resumo{margin:8px 0 16px}
