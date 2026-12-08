@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /agencia/admin
+Disallow: /agencia/login
+Disallow: /agencia/api/
+Disallow: /dashboard
+
+Sitemap: https://resolutoo.com/sitemap.xml

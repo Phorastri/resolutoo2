@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Solicitações — Resolutoo</title>
+<link rel="icon" href="/agencia/marca.png">
+<link rel="stylesheet" href="/agencia/styles.css">
+<script src="/agencia/admin.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <span class="marca"><img src="/agencia/marca.png" alt="" width="40" height="40"><span>Solicitações</span></span>
+    <button class="btn vazado pequeno" id="sair">Sair</button>
+  </div>
+</header>
+<main style="padding:24px 20px">
+  <label class="campo">Buscar<input id="busca" type="search" placeholder="nome, empresa, telefone ou serviço"></label>
+  <p id="resumo" role="status">Carregando…</p>
+  <div class="kanban" id="lista"></div>
+</main>
+</body>
+</html>

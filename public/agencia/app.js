@@ -1,0 +1,78 @@
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-WPPFXS1CG1');
+
+const form = document.getElementById('form');
+const passos = [...form.querySelectorAll('[data-passo]')];
+const voltar = document.getElementById('voltar');
+const avancar = document.getElementById('avancar');
+const erro = document.getElementById('erro');
+let atual = 0;
+
+function mostrar(n) {
+  atual = n;
+  passos.forEach((p, i) => (p.hidden = i !== n));
+  voltar.hidden = n === 0;
+  avancar.textContent = n === passos.length - 1 ? 'Enviar pelo WhatsApp' : 'Continuar';
+  document.getElementById('progresso').style.width = `${((n + 1) / passos.length) * 100}%`;
+  erro.textContent = '';
+}
+
+function validar() {
+  const invalido = [...passos[atual].querySelectorAll('[required]')].find((c) => !c.checkValidity());
+  if (invalido) {
+    erro.textContent =
+      invalido.type === 'radio' ? 'Escolha uma opção para continuar.'
+      : invalido.type === 'checkbox' ? 'Marque a autorização para enviar.'
+      : 'Preencha os campos obrigatórios.';
+    invalido.focus();
+    return false;
+  }
+  if (atual === 2) {
+    const digitos = form.telefone.value.replace(/\D/g, '');
+    if (!form.nome.value.trim() || digitos.length < 10 || digitos.length > 13) {
+      erro.textContent = 'Confira seu nome e o WhatsApp com DDD.';
+      return false;
+    }
+  }
+  return true;
+}
+
+voltar.addEventListener('click', () => mostrar(atual - 1));
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validar()) return;
+  if (atual < passos.length - 1) return mostrar(atual + 1);
+
+  const dados = Object.fromEntries(new FormData(form));
+  const mensagem = [
+    'Olá! Vim pelo site da Resolutoo e quero um orçamento.',
+    `Nome: ${dados.nome.trim()}`,
+    dados.empresa.trim() && `Empresa: ${dados.empresa.trim()}`,
+    `Preciso de: ${dados.servico}`,
+    `Prazo: ${dados.prazo}`,
+    dados.detalhes.trim() && `Detalhes: ${dados.detalhes.trim()}`,
+  ].filter(Boolean).join('\n');
+  const url = `https://wa.me/5583987516699?text=${encodeURIComponent(mensagem)}`;
+
+  // keepalive: o registro termina mesmo com a página saindo para o WhatsApp.
+  fetch('/agencia/api/lead', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(dados),
+    keepalive: true,
+  }).catch(() => {});
+
+  gtag('event', 'generate_lead', { servico: dados.servico });
+  form.hidden = true;
+  document.getElementById('link-wa').href = url;
+  document.getElementById('fim').hidden = false;
+  // Navegar na mesma aba não é barrado por bloqueador de pop-up.
+  location.href = url;
+});
+
+document.querySelectorAll('[data-wa]').forEach((a) =>
+  a.addEventListener('click', () => gtag('event', 'clique_whatsapp')),
+);
