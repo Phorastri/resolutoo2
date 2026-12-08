@@ -79,7 +79,7 @@ async function salvarLead(request, env, auth) {
 
   const nome = texto(d?.nome, 80);
   const telefone = texto(d?.telefone, 20).replace(/\D/g, '');
-  const servico = texto(d?.servico, 60);
+  const servico = texto(d?.servico, 200);
   if (!nome || telefone.length < 10 || telefone.length > 13 || !servico || d.consentimento !== 'on') {
     return json(400, { erro: 'Confira os campos do formulário.' });
   }

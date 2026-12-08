@@ -204,13 +204,18 @@ voltar.addEventListener('click', () => mostrarPasso(passo - 1));
 pedido.addEventListener('submit', async (e) => {
   e.preventDefault();
   const invalido = [...passos[passo].querySelectorAll('[required]')].find((x) => !x.checkValidity());
+  if (passo === 0 && !pedido.querySelector('[name=servico]:checked')) {
+    erroPedido.textContent = 'Marque pelo menos uma opção para continuar.';
+    return;
+  }
   if (invalido) {
-    erroPedido.textContent = passo === 0 ? 'Escolha uma opção para continuar.' : 'Preencha os campos obrigatórios e marque a autorização.';
+    erroPedido.textContent = 'Preencha os campos obrigatórios e marque a autorização.';
     return invalido.focus();
   }
   if (passo < passos.length - 1) return mostrarPasso(passo + 1);
 
   const dados = Object.fromEntries(new FormData(pedido));
+  dados.servico = new FormData(pedido).getAll('servico').join(', ');
   avancar.disabled = true;
   const r = await fetch('/agencia/api/lead', {
     method: 'POST',

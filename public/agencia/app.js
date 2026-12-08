@@ -20,11 +20,14 @@ function mostrar(n) {
 }
 
 function validar() {
+  if (atual === 0 && !form.querySelector('[name=servico]:checked')) {
+    erro.textContent = 'Marque pelo menos uma opção para continuar.';
+    return false;
+  }
   const invalido = [...passos[atual].querySelectorAll('[required]')].find((c) => !c.checkValidity());
   if (invalido) {
     erro.textContent =
-      invalido.type === 'radio' ? 'Escolha uma opção para continuar.'
-      : invalido.type === 'checkbox' ? 'Marque a autorização para enviar.'
+      invalido.type === 'checkbox' ? 'Marque a autorização para enviar.'
       : invalido.name === 'email' || invalido.name === 'senha' ? 'Informe um e-mail válido e uma senha de 8 caracteres ou mais.'
       : 'Preencha os campos obrigatórios.';
     invalido.focus();
@@ -72,6 +75,7 @@ form.addEventListener('submit', async (e) => {
   if (atual < passos.length - 1) return mostrar(atual + 1);
 
   const dados = Object.fromEntries(new FormData(form));
+  dados.servico = new FormData(form).getAll('servico').join(', ');
   const mensagem = [
     'Olá! Vim pelo site da Resolutoo e quero um orçamento.',
     `Nome: ${dados.nome.trim()}`,
