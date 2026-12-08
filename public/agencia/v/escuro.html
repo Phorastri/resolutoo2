@@ -148,11 +148,11 @@
   <div class="funil">
     <p class="rotulo">Orçamento gratuito</p>
     <h2>Conte o que precisa. A gente monta o orçamento.</h2>
-    <p>Três passos rápidos, sem compromisso. No fim, a conversa abre no WhatsApp com tudo preenchido.</p>
+    <p>Quatro passos rápidos, sem compromisso. No fim você já entra na sua área e acompanha o pedido.</p>
     <div class="barra" aria-hidden="true"><i id="progresso"></i></div>
     <form id="form" novalidate>
       <fieldset data-passo>
-        <legend>1 de 3 — O que você precisa?</legend>
+        <legend>1 de 4 — O que você precisa?</legend>
         <div class="opcoes">
           <label><input type="radio" name="servico" value="Software sob medida" required><span>Software sob medida</span></label>
           <label><input type="radio" name="servico" value="SaaS ou produto digital"><span>SaaS ou produto digital</span></label>
@@ -164,7 +164,7 @@
         </div>
       </fieldset>
       <fieldset data-passo hidden>
-        <legend>2 de 3 — Sobre o projeto</legend>
+        <legend>2 de 4 — Sobre o projeto</legend>
         <label class="campo">Quando quer começar?
           <select name="prazo" required>
             <option value="">Escolha</option>
@@ -179,12 +179,21 @@
         </label>
       </fieldset>
       <fieldset data-passo hidden>
-        <legend>3 de 3 — Seu contato</legend>
+        <legend>3 de 4 — Seu contato</legend>
         <label class="campo">Nome<input name="nome" autocomplete="name" maxlength="80" required></label>
         <label class="campo">Empresa (opcional)<input name="empresa" autocomplete="organization" maxlength="100"></label>
         <label class="campo">WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
         <label class="aceite"><input type="checkbox" name="consentimento" required><span>Autorizo a Resolutoo a guardar estes dados e entrar em contato, conforme o <a href="/agencia/privacidade" target="_blank">aviso de privacidade</a>.</span></label>
         <input class="isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </fieldset>
+      <fieldset data-passo hidden>
+        <legend>4 de 4 — Sua conta</legend>
+        <p class="ja" id="ja-logado" hidden></p>
+        <div id="conta">
+          <p class="ja">Crie sua conta para acompanhar o pedido. Já tem uma? Use o mesmo e-mail e senha.</p>
+          <label class="campo">E-mail (seu login e recuperação de senha)<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+          <label class="campo">Senha (mínimo 8 caracteres)<input name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="200" required></label>
+        </div>
       </fieldset>
       <p id="erro" role="alert"></p>
       <div class="acoes">
@@ -192,8 +201,7 @@
         <button type="submit" class="btn" id="avancar">Continuar</button>
       </div>
     </form>
-    <p id="fim" hidden>Tudo certo! Se o WhatsApp não abriu, <a id="link-wa" href="#">toque aqui para enviar a mensagem</a>.</p>
-  </div>
+      </div>
 </section>
 <section id="duvidas" class="sec estreita">
 <p class="rotulo">Dúvidas</p>

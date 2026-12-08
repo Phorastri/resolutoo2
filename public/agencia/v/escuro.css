@@ -203,3 +203,6 @@ main.wrap form.funil{margin-top:10px}
 .etapas li{padding:4px 10px;border-radius:999px;border:1px solid var(--linha)}
 .etapas .feita{color:var(--forte)}
 .etapas .atual{background:var(--ciano);color:#04102b;font-weight:700}
+.ja{margin-bottom:14px}
+#recebido{margin-bottom:20px;color:var(--forte);font-weight:600}
+#recebido .btn{margin-left:8px}

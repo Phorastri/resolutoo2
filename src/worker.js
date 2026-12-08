@@ -1,4 +1,4 @@
-import { apiAdmin, apiCliente } from './admin.js';
+import { apiAdmin, apiCliente, contaDoPedido } from './admin.js';
 
 // Só a página inicial e /agencia/* são nossos. Todo o resto de resolutoo.com
 // segue para a origem (o SaaS na Vercel), sem alteração.
@@ -88,10 +88,15 @@ async function salvarLead(request, env) {
     .bind(chave, agora - 900).first();
   if (n > 5) return resposta(429, { erro: 'limite' });
 
+  const conta = await contaDoPedido(request, env, d, nome);
+  if (conta.erro) return resposta(400, { erro: conta.erro });
+
   await env.DB.prepare(
-    'INSERT INTO leads (nome, empresa, telefone, servico, prazo, detalhes) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO leads (nome, empresa, telefone, servico, prazo, detalhes, cliente_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
-    .bind(nome, texto(d.empresa, 100), telefone, servico, texto(d.prazo, 40), texto(d.detalhes, 800))
+    .bind(nome, texto(d.empresa, 100), telefone, servico, texto(d.prazo, 40), texto(d.detalhes, 800), conta.id)
     .run();
-  return resposta(201, { ok: true });
+  const r = resposta(201, { ok: true });
+  if (conta.cookie) r.headers.set('set-cookie', conta.cookie);
+  return r;
 }

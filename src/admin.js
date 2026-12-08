@@ -1,6 +1,7 @@
 const SESSAO_S = 8 * 60 * 60;
 const STATUS = ['novo', 'contato', 'proposta', 'fechado', 'perdido'];
 const ETAPAS = ['orcamento', 'proposta', 'desenvolvimento', 'entrega', 'concluido'];
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const ITERACOES = 100000; // máximo aceito pelo PBKDF2 nos Workers
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -51,14 +52,95 @@ async function entrar(request, env, tipo) {
   const hash = await derivar(senha, u?.salt || '00'.repeat(16));
   if (!u || hash !== u.hash) return json(401, { erro: 'E-mail ou senha incorretos.' });
 
+  await env.DB.prepare('DELETE FROM tentativas WHERE ip = ?').bind(ip).run();
+  return json(200, { ok: true }, { 'set-cookie': await abrirSessao(env, tipo, u.id) });
+}
+
+async function abrirSessao(env, tipo, id) {
   const novo = hex(crypto.getRandomValues(new Uint8Array(32)));
   await env.DB.batch([
-    env.DB.prepare('DELETE FROM tentativas WHERE ip = ?').bind(ip),
     env.DB.prepare(`DELETE FROM ${tipo.sessoes} WHERE expira_em <= ?`).bind(agora()),
     env.DB.prepare(`INSERT INTO ${tipo.sessoes} (token_hash, ${tipo.coluna}, expira_em) VALUES (?, ?, ?)`)
-      .bind(await sha256(novo), u.id, agora() + SESSAO_S),
+      .bind(await sha256(novo), id, agora() + SESSAO_S),
   ]);
-  return json(200, { ok: true }, { 'set-cookie': cookie(tipo.cookie, novo, SESSAO_S) });
+  return cookie(tipo.cookie, novo, SESSAO_S);
+}
+
+async function clienteDaSessao(request, env) {
+  const t = token(request, CLIENTE.cookie);
+  if (!t) return null;
+  return env.DB.prepare(
+    'SELECT c.id, c.email FROM sessoes_cliente s JOIN clientes c ON c.id = s.cliente_id WHERE s.token_hash = ? AND s.expira_em > ?',
+  ).bind(await sha256(t), agora()).first();
+}
+
+// Conta de quem envia o formulário: a já logada, a existente (conferindo a senha) ou uma nova.
+// Quem chama precisa limitar as tentativas por IP.
+export async function contaDoPedido(request, env, d, nome) {
+  const logado = await clienteDaSessao(request, env);
+  if (logado) return { id: logado.id };
+
+  const email = texto(d.email, 120).toLowerCase();
+  const senha = typeof d.senha === 'string' ? d.senha : '';
+  if (!EMAIL.test(email) || senha.length < 8 || senha.length > 200) {
+    return { erro: 'Informe um e-mail válido e uma senha de 8 caracteres ou mais.' };
+  }
+  let conta = await env.DB.prepare('SELECT id, salt, hash FROM clientes WHERE email = ?').bind(email).first();
+  if (conta) {
+    if (await derivar(senha, conta.salt) !== conta.hash) {
+      return { erro: 'Esse e-mail já tem conta. Use a mesma senha ou recupere o acesso na área do cliente.' };
+    }
+  } else {
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    conta = await env.DB.prepare('INSERT INTO clientes (email, nome, salt, hash) VALUES (?, ?, ?, ?) RETURNING id')
+      .bind(email, nome, salt, await derivar(senha, salt)).first();
+  }
+  return { id: conta.id, cookie: await abrirSessao(env, CLIENTE, conta.id) };
+}
+
+// Recuperação pelo Cloudflare Email Sending. Desligada até EMAIL_ATIVO = "sim"; antes disso o site indica o WhatsApp.
+async function recuperar(request, env) {
+  if (env.EMAIL_ATIVO !== 'sim') return json(200, { whatsapp: true });
+  const chave = 'rec:' + (request.headers.get('cf-connecting-ip') || 'local');
+  await env.DB.prepare('INSERT INTO tentativas (ip, em) VALUES (?, ?)').bind(chave, agora()).run();
+  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM tentativas WHERE ip = ? AND em > ?')
+    .bind(chave, agora() - 900).first();
+  if (n > 3) return json(429, { erro: 'Muitas tentativas. Aguarde 15 minutos.' });
+
+  const d = await request.json().catch(() => null);
+  const c = await env.DB.prepare('SELECT id, email FROM clientes WHERE email = ?')
+    .bind(texto(d?.email, 120).toLowerCase()).first();
+  if (c) {
+    const t = hex(crypto.getRandomValues(new Uint8Array(32)));
+    await env.DB.prepare('INSERT INTO recuperacoes (token_hash, cliente_id, expira_em) VALUES (?, ?, ?)')
+      .bind(await sha256(t), c.id, agora() + 3600).run();
+    await env.EMAIL.send({
+      from: 'nao-responda@resolutoo.com',
+      to: c.email,
+      subject: 'Redefinir sua senha na Resolutoo',
+      text: `Para criar uma nova senha, abra (vale por 1 hora):
+https://resolutoo.com/agencia/cliente#redefinir=${t}
+
+Se não foi você, ignore este e-mail.`,
+    }).catch((e) => console.error('email', e.code, e.message));
+  }
+  return json(200, { ok: true }); // mesma resposta exista ou não a conta
+}
+
+async function redefinir(request, env) {
+  const d = await request.json().catch(() => null);
+  const senha = typeof d?.senha === 'string' ? d.senha : '';
+  if (senha.length < 8 || senha.length > 200) return json(400, { erro: 'A senha precisa de 8 caracteres ou mais.' });
+  // Apaga ao ler: cada link vale uma vez só.
+  const r = await env.DB.prepare('DELETE FROM recuperacoes WHERE token_hash = ? AND expira_em > ? RETURNING cliente_id')
+    .bind(await sha256(texto(d.token, 64)), agora()).first();
+  if (!r) return json(400, { erro: 'Link vencido. Peça outro.' });
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  await env.DB.batch([
+    env.DB.prepare('UPDATE clientes SET salt = ?, hash = ? WHERE id = ?').bind(salt, await derivar(senha, salt), r.cliente_id),
+    env.DB.prepare('DELETE FROM sessoes_cliente WHERE cliente_id = ?').bind(r.cliente_id),
+  ]);
+  return json(200, { ok: true });
 }
 
 async function sair(request, env, tipo) {
@@ -98,7 +180,7 @@ export async function apiAdmin(request, env, caminho) {
   if (usuario.role !== 'admin') return json(403, { erro: 'Sem permissão.' });
 
   if (caminho === 'solicitacoes' && method === 'GET') {
-    const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 500').all();
+    const { results } = await env.DB.prepare('SELECT l.*, c.email FROM leads l LEFT JOIN clientes c ON c.id = l.cliente_id ORDER BY l.id DESC LIMIT 500').all();
     return json(200, { email: usuario.email, solicitacoes: results });
   }
   if (caminho === 'ordens' && method === 'GET') return json(200, { ordens: await ordensCom(env, '') });
@@ -114,7 +196,7 @@ export async function apiAdmin(request, env, caminho) {
     const email = texto(d?.email, 120).toLowerCase();
     const nome = texto(d?.nome, 80);
     const titulo = texto(d?.titulo, 120);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !nome || !titulo) {
+    if (!EMAIL.test(email) || !nome || !titulo) {
       return json(400, { erro: 'Preencha nome, e-mail e título.' });
     }
     let cliente = await env.DB.prepare('SELECT id FROM clientes WHERE email = ?').bind(email).first();
@@ -153,12 +235,17 @@ export async function apiCliente(request, env, caminho) {
   if (origemErrada(request)) return json(403, { erro: 'origem' });
   if (caminho === 'entrar' && method === 'POST') return entrar(request, env, CLIENTE);
   if (caminho === 'sair' && method === 'POST') return sair(request, env, CLIENTE);
+  if (caminho === 'recuperar' && method === 'POST') return recuperar(request, env);
+  if (caminho === 'redefinir' && method === 'POST') return redefinir(request, env);
+
+  const c = await clienteDaSessao(request, env);
+  if (!c) return json(401, { erro: 'Entre novamente.' });
+  if (caminho === 'eu' && method === 'GET') return json(200, { email: c.email });
   if (caminho === 'ordens' && method === 'GET') {
-    const t = token(request, CLIENTE.cookie);
-    const s = t && await env.DB.prepare('SELECT cliente_id FROM sessoes_cliente WHERE token_hash = ? AND expira_em > ?')
-      .bind(await sha256(t), agora()).first();
-    if (!s) return json(401, { erro: 'Entre novamente.' });
-    return json(200, { ordens: await ordensCom(env, 'WHERE o.cliente_id = ?', s.cliente_id) });
+    const { results } = await env.DB.prepare(
+      'SELECT id, servico, prazo, detalhes, status, criado_em FROM leads WHERE cliente_id = ? ORDER BY id DESC LIMIT 100',
+    ).bind(c.id).all();
+    return json(200, { solicitacoes: results, ordens: await ordensCom(env, 'WHERE o.cliente_id = ?', c.id) });
   }
   return json(404, { erro: 'não encontrado' });
 }

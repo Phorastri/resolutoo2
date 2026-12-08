@@ -12,7 +12,7 @@ const pegar = (re) => {
 const FUNIL = pegar(/<section id="orcamento"[\s\S]*?<\/section>/)
   .replace('class="wrap"', 'class="sec"')
   .replace('<h2>Peça seu orçamento</h2>', '<p class="rotulo">Orçamento gratuito</p>\n    <h2>Conte o que precisa. A gente monta o orçamento.</h2>')
-  .replace(/Três passos rápidos\.[^<]*/, 'Três passos rápidos, sem compromisso. No fim, a conversa abre no WhatsApp com tudo preenchido.');
+  .replace('Quatro passos rápidos.', 'Quatro passos rápidos, sem compromisso. No fim você já entra na sua área e acompanha o pedido.');
 const CONTATOS = pegar(/<details class="contatos">[\s\S]*?<\/details>/);
 const FAQ = [...atual.matchAll(/<details><summary>[\s\S]*?<\/details>/g)].map((m) => m[0]).join('\n');
 

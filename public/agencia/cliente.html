@@ -17,20 +17,30 @@
 <main class="wrap" style="padding-block:48px 96px">
   <form id="login" class="funil" style="max-width:420px" hidden>
     <h2>Área do cliente</h2>
-    <p>Entre com o e-mail e a senha que enviamos ao abrir sua ordem de serviço.</p>
+    <p>Acompanhe seus pedidos e ordens de serviço. Ainda não tem conta? <a href="/#orcamento">Peça um orçamento</a>.</p>
     <label class="campo">E-mail<input name="email" type="email" autocomplete="username" required></label>
     <label class="campo">Senha<input name="senha" type="password" autocomplete="current-password" required></label>
     <p id="erro" role="alert"></p>
-    <div class="acoes"><button class="btn">Entrar</button></div>
+    <div class="acoes"><button class="btn">Entrar</button><button type="button" class="btn fantasma" id="esqueci">Esqueci a senha</button></div>
+  </form>
+  <form id="redefinir" class="funil" style="max-width:420px" hidden>
+    <h2>Nova senha</h2>
+    <label class="campo">Senha (mínimo 8 caracteres)<input name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="200" required></label>
+    <p id="erro-nova" role="alert"></p>
+    <div class="acoes"><button class="btn">Salvar</button></div>
   </form>
   <section id="area" hidden>
-    <h2>Seus serviços</h2>
+    <h2>Sua área</h2>
+    <p id="recebido" hidden>Pedido recebido! Vamos marcar uma reunião online. <a class="btn mini" id="avisar-wa" target="_blank" rel="noopener">Avisar no WhatsApp</a></p>
     <p id="resumo" role="status"></p>
     <div class="acoes" style="margin:0 0 24px">
       <button class="btn mini fantasma" id="avisar" hidden>Ativar avisos no navegador</button>
       <a class="btn mini" href="https://wa.me/5583987516699?text=Ol%C3%A1%2C%20Resolutoo!%20Preciso%20de%20suporte%20na%20minha%20ordem%20de%20servi%C3%A7o." target="_blank" rel="noopener">Falar com o suporte</a>
     </div>
     <div class="ordens" id="ordens"></div>
+    <h3 class="titulo-painel">Seus pedidos de orçamento</h3>
+    <div class="ordens" id="pedidos"></div>
+    <div class="acoes"><a class="btn mini fantasma" href="/#orcamento">Fazer novo pedido</a></div>
   </section>
 </main>
 </body>

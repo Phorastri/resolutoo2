@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS leads (
   servico   TEXT NOT NULL,
   prazo     TEXT,
   detalhes  TEXT,
-  status    TEXT NOT NULL DEFAULT 'novo'
+  status    TEXT NOT NULL DEFAULT 'novo',
+  cliente_id INTEGER -- em bancos antigos: ALTER TABLE leads ADD COLUMN cliente_id INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -58,4 +59,10 @@ CREATE TABLE IF NOT EXISTS avisos (
   etapa     TEXT NOT NULL,
   texto     TEXT,
   criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS recuperacoes (
+  token_hash TEXT PRIMARY KEY,
+  cliente_id INTEGER NOT NULL,
+  expira_em  INTEGER NOT NULL
 );

@@ -80,7 +80,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': [ORG,
 <h2>Quando faz sentido</h2>
 <p>${s.quando}</p>
 <h2>Como começamos</h2>
-<p>Você preenche o formulário, marcamos uma reunião online e enviamos o orçamento. O desenvolvimento só começa depois do contrato. <a href="/#orcamento">Peça seu orçamento em três passos</a>.</p>
+<p>Você preenche o formulário, marcamos uma reunião online e enviamos o orçamento. O desenvolvimento só começa depois do contrato. <a href="/#orcamento">Peça seu orçamento pelo formulário</a>.</p>
 <div class="acoes"><a class="btn" href="/#orcamento">Quero um orçamento</a></div>
 <h2>Veja também</h2>
 <p>${outros.map((o) => `<a href="/agencia/${o.slug}">${o.nome}</a>`).join(' · ')}</p>`));
@@ -88,10 +88,10 @@ ${ld({ '@context': 'https://schema.org', '@graph': [ORG,
 
 const P = [
   ['Quem somos', 'A Resolutoo, agência de desenvolvimento de software, CNPJ 57.602.927/0001-19, é a responsável pelo tratamento dos dados deste site, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018). Esta política vale para o site da agência. A plataforma de lojas tem <a href="/politicas-de-privacidade">políticas próprias</a>.'],
-  ['Dados que coletamos', 'No formulário: nome, empresa (opcional), WhatsApp, serviço desejado, prazo e a descrição que você escrever. Se você contratar um serviço: o e-mail de acesso à área do cliente e o andamento da sua ordem de serviço. De forma automática: endereço IP, usado temporariamente para limitar abusos, e dados de navegação medidos pelo Google Analytics.'],
+  ['Dados que coletamos', 'No formulário: nome, empresa (opcional), WhatsApp, serviço desejado, prazo e a descrição que você escrever. Para a área do cliente: seu e-mail e uma senha (guardada apenas de forma cifrada), além do andamento dos seus pedidos e ordens de serviço. De forma automática: endereço IP, usado temporariamente para limitar abusos, e dados de navegação medidos pelo Google Analytics.'],
   ['Finalidades e bases legais', 'Responder ao seu pedido e preparar uma proposta (consentimento e procedimentos anteriores a um contrato); proteger o site contra spam e ataques (legítimo interesse); medir o uso das páginas (legítimo interesse).'],
   ['Cookies', 'O Google Analytics grava cookies para contar visitas. Você pode bloqueá-los ou apagá-los no navegador sem perder acesso ao site. A área do cliente e a do administrador usam um cookie de sessão, necessário para o login.'],
-  ['Com quem compartilhamos', 'Cloudflare (hospedagem e banco de dados), Google (estatísticas) e WhatsApp/Meta (quando você escolhe conversar por lá). Esses fornecedores podem tratar dados fora do Brasil. Não vendemos dados pessoais.'],
+  ['Com quem compartilhamos', 'Cloudflare (hospedagem e banco de dados), Google (estatísticas), o provedor de envio de e-mails (recuperação de senha) e WhatsApp/Meta (quando você escolhe conversar por lá). Esses fornecedores podem tratar dados fora do Brasil. Não vendemos dados pessoais.'],
   ['Por quanto tempo guardamos', 'Enquanto forem necessários para o atendimento e a relação comercial, ou para cumprir obrigações legais. Você pode pedir a exclusão a qualquer momento.'],
   ['Segurança', 'Usamos conexão criptografada (HTTPS), acesso restrito por senha ao painel e limite de tentativas. Nenhum sistema é totalmente imune a incidentes.'],
   ['Seus direitos', 'Você pode pedir confirmação do tratamento, acesso, correção, anonimização, portabilidade, exclusão, informação sobre compartilhamento e revogar o consentimento. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).'],

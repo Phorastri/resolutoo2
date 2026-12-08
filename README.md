@@ -16,3 +16,12 @@ npx wrangler deploy
 ```
 
 Para publicar em outra conta, troque `account_id` e `database_id` em `wrangler.jsonc`.
+
+## Recuperação de senha por e-mail
+
+1. No painel da Cloudflare, assine o Workers Paid (necessário para enviar a qualquer cliente).
+2. Compute > Email Service > Email Sending > Onboard Domain > resolutoo.com.
+   Atenção: se não houver DMARC, a Cloudflare cria um com `p=reject`. Confira antes se algum outro serviço envia e-mail como @resolutoo.com.
+3. Em `wrangler.jsonc`, troque `EMAIL_ATIVO` para `sim` e publique (`npx.cmd wrangler deploy`).
+
+Sem isso, "Esqueci a senha" abre o WhatsApp e o admin gera uma senha nova no painel (botão na ordem de serviço).

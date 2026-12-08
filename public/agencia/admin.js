@@ -44,6 +44,10 @@ function cartao(s, pai) {
   el('p', `Serviço: ${s.servico}`, card);
   if (s.prazo) el('p', `Prazo: ${s.prazo}`, card);
   if (s.detalhes) el('p', s.detalhes, card);
+  if (s.email) {
+    el('p', `Conta: ${s.email}`, card);
+    botaoSenha(card, s);
+  }
   const a = el('a', `WhatsApp ${s.telefone}`, card);
   a.href = `https://wa.me/${s.telefone.length <= 11 ? '55' : ''}${s.telefone}`;
   a.target = '_blank';
@@ -58,6 +62,7 @@ function cartao(s, pai) {
   abrir.className = 'btn mini fantasma';
   abrir.addEventListener('click', () => {
     nova.nome.value = s.nome;
+    nova.email.value = s.email || '';
     nova.titulo.value = `${s.servico}${s.empresa ? ` · ${s.empresa}` : ''}`;
     nova.scrollIntoView();
     nova.email.focus();
@@ -118,6 +123,20 @@ function mostrarAcesso({ email, senha }) {
     : `Ordem criada. ${email} já tinha conta e usa a mesma senha.`;
 }
 
+function botaoSenha(card, { email, cliente_id }) {
+  const b = el('button', 'Gerar nova senha', card);
+  b.className = 'btn mini fantasma';
+  b.addEventListener('click', async () => {
+    if (!confirm(`Gerar nova senha para ${email}? A atual deixa de funcionar.`)) return;
+    try {
+      mostrarAcesso(await enviar('senha', { cliente_id }));
+      acesso.scrollIntoView();
+    } catch (e) {
+      acesso.textContent = e.message;
+    }
+  });
+}
+
 async function carregarOrdens() {
   const r = await fetch('/agencia/api/admin/ordens');
   if (!r.ok) return;
@@ -146,17 +165,7 @@ async function carregarOrdens() {
         publicar.disabled = false;
       }
     });
-    const senha = el('button', 'Gerar nova senha', card);
-    senha.className = 'btn mini fantasma';
-    senha.addEventListener('click', async () => {
-      if (!confirm(`Gerar nova senha para ${o.email}? A atual deixa de funcionar.`)) return;
-      try {
-        mostrarAcesso(await enviar('senha', { cliente_id: o.cliente_id }));
-        acesso.scrollIntoView();
-      } catch (e) {
-        acesso.textContent = e.message;
-      }
-    });
+    botaoSenha(card, o);
   }
 }
 

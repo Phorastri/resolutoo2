@@ -14,7 +14,7 @@ function mostrar(n) {
   atual = n;
   passos.forEach((p, i) => (p.hidden = i !== n));
   voltar.hidden = n === 0;
-  avancar.textContent = n === passos.length - 1 ? 'Enviar pelo WhatsApp' : 'Continuar';
+  avancar.textContent = n === passos.length - 1 ? 'Enviar pedido' : 'Continuar';
   document.getElementById('progresso').style.width = `${((n + 1) / passos.length) * 100}%`;
   erro.textContent = '';
 }
@@ -25,6 +25,7 @@ function validar() {
     erro.textContent =
       invalido.type === 'radio' ? 'Escolha uma opção para continuar.'
       : invalido.type === 'checkbox' ? 'Marque a autorização para enviar.'
+      : invalido.name === 'email' || invalido.name === 'senha' ? 'Informe um e-mail válido e uma senha de 8 caracteres ou mais.'
       : 'Preencha os campos obrigatórios.';
     invalido.focus();
     return false;
@@ -39,9 +40,19 @@ function validar() {
   return true;
 }
 
+// Quem já está logado não precisa preencher a conta de novo.
+fetch('/agencia/api/cliente/eu').then((r) => (r.ok ? r.json() : null)).then((c) => {
+  if (!c) return;
+  document.getElementById('conta').hidden = true;
+  document.querySelectorAll('#conta input').forEach((i) => (i.disabled = true, i.required = false));
+  const aviso = document.getElementById('ja-logado');
+  aviso.textContent = `O pedido vai para a sua conta (${c.email}). É só enviar.`;
+  aviso.hidden = false;
+}).catch(() => {});
+
 voltar.addEventListener('click', () => mostrar(atual - 1));
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!validar()) return;
   if (atual < passos.length - 1) return mostrar(atual + 1);
@@ -55,22 +66,30 @@ form.addEventListener('submit', (e) => {
     `Prazo: ${dados.prazo}`,
     dados.detalhes.trim() && `Detalhes: ${dados.detalhes.trim()}`,
   ].filter(Boolean).join('\n');
-  const url = `https://wa.me/5583987516699?text=${encodeURIComponent(mensagem)}`;
 
-  // keepalive: o registro termina mesmo com a página saindo para o WhatsApp.
-  fetch('/agencia/api/lead', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(dados),
-    keepalive: true,
-  }).catch(() => {});
-
+  avancar.disabled = true;
+  erro.textContent = '';
+  try {
+    const r = await fetch('/agencia/api/lead', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(dados),
+    });
+    if (!r.ok) {
+      const { erro: motivo } = await r.json();
+      erro.textContent = r.status === 429 ? 'Muitos envios. Aguarde 15 minutos ou chame no WhatsApp.' : motivo;
+      avancar.disabled = false;
+      return;
+    }
+  } catch {
+    erro.textContent = 'Não foi possível enviar. Tente de novo ou chame no WhatsApp.';
+    avancar.disabled = false;
+    return;
+  }
   gtag('event', 'generate_lead', { servico: dados.servico });
-  form.hidden = true;
-  document.getElementById('link-wa').href = url;
-  document.getElementById('fim').hidden = false;
-  // Navegar na mesma aba não é barrado por bloqueador de pop-up.
-  location.href = url;
+  // A área do cliente oferece o aviso pelo WhatsApp com esta mensagem.
+  sessionStorage.setItem('mensagem', mensagem);
+  location.assign('/agencia/cliente');
 });
 
 document.querySelectorAll('[data-wa]').forEach((a) =>
