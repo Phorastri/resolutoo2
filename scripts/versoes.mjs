@@ -1,4 +1,4 @@
-// Gera as duas versões visuais (escuro e claro) a partir dos blocos da página atual.
+// Gera a página inicial (layout escuro) a partir dos blocos da página atual.
 // Uso: node scripts/versoes.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
@@ -149,60 +149,6 @@ ${final}
 </main>
 ${rodape}`;
 
-// ---------- CLARO: consultoria premium ----------
-const DORES = [
-  ['Planilha para tudo', 'Ninguém sabe qual é a versão certa e os erros aparecem tarde.', 'Um sistema único, com os dados no lugar certo.'],
-  ['Sistemas que não conversam', 'Alguém copia pedido de uma tela para outra o dia todo.', 'Integrações que levam a informação sozinhas.'],
-  ['Sistema abandonado', 'Quem fez sumiu e cada mudança vira um risco.', 'Assumimos o código, estabilizamos e evoluímos.'],
-];
-const claro = `${cabeca('claro', 'Resolutoo — software sob medida para a sua empresa')}
-${topo}
-<main>
-<section class="hero sec">
-  <div>
-    <p class="rotulo">Software sob medida · Integrações · Manutenção</p>
-    <h1>Sua empresa não precisa se adaptar ao sistema.</h1>
-    <p class="lead">A Resolutoo desenha e desenvolve a tecnologia no formato do seu processo, e continua cuidando depois da entrega.</p>
-    <div class="acoes"><a class="btn" href="#orcamento">Diagnóstico gratuito</a><a class="link" href="#processo">Ver como trabalhamos →</a></div>
-    <ul class="garantias"><li>Proposta antes de qualquer cobrança</li><li>Atendimento remoto em todo o Brasil</li><li>Você acompanha cada entrega</li></ul>
-  </div>
-  <div class="telas" aria-hidden="true">
-    <div class="tela site"><div class="t-barra"></div><div class="t-hero"></div><div class="t-linhas"><i></i><i></i><i></i></div><div class="t-cards"><i></i><i></i><i></i></div></div>
-    <div class="tela painel"><div class="t-lado"></div><div class="t-graf">${Array.from({ length: 7 }, (_, i) => `<i style="--h:${[40, 65, 50, 80, 60, 90, 75][i]}%"></i>`).join('')}</div></div>
-    <div class="tela app"><div class="t-notch"></div><div class="t-item"></div><div class="t-item"></div><div class="t-item curto"></div><div class="t-botao"></div></div>
-  </div>
-</section>
-${faixa}
-<section class="sec dores">
-  <p class="rotulo">Reconhece alguma?</p>
-  <h2>Os problemas que mais resolvemos.</h2>
-  <div class="dor-grade">
-${DORES.map(([t, d, s]) => `    <article><h3>${t}</h3><p class="d">${d}</p><p class="s">${s}</p></article>`).join('\n')}
-  </div>
-</section>
-<section id="servicos" class="sec">
-  <div class="dupla">
-    <div><p class="rotulo">Serviços</p><h2>Tudo o que sua operação precisa, num só parceiro.</h2><p class="lead">Do primeiro rascunho à manutenção, sem passar o problema de mão em mão.</p></div>
-    <ul class="lista">
-${SERV.map(([s, n, d], i) => `      <li><a href="/agencia/${s}"><span class="ico">${['◧', '⇄', '⚙', '▭', '▯', '✦'][i]}</span><span><strong>${n}</strong><small>${d}</small></span><span class="seta">→</span></a></li>`).join('\n')}
-    </ul>
-  </div>
-</section>
-<section id="processo" class="sec">
-  <p class="rotulo">Como trabalhamos</p>
-  <h2>Clareza em cada etapa.</h2>
-  <ol class="etapas">
-${PASSOS.map(([t, d, r], i) => `    <li><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p><p class="recebe">${r}</p></li>`).join('\n')}
-  </ol>
-</section>
-${projetos}
-${FUNIL}
-${duvidas}
-${final}
-</main>
-${rodape}`;
-
 mkdirSync('public/agencia/v', { recursive: true });
 writeFileSync('public/agencia/v/escuro.html', escuro);
-writeFileSync('public/agencia/v/claro.html', claro);
-console.log('ok: escuro e claro');
+console.log('ok: página inicial');

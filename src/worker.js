@@ -36,6 +36,10 @@ export default {
     if (['/robots.txt', '/sitemap.xml', '/llms.txt'].includes(pathname)) {
       return proteger(await env.ASSETS.fetch(new URL('/agencia' + pathname, url)));
     }
+    // Só existe uma versão: os endereços antigos e de teste levam à inicial.
+    if (/^\/agencia(\/|\/index(\.html)?|\/v\/[^/]*?(\.html)?)?$/.test(pathname) && !pathname.endsWith('.css')) {
+      if (pathname !== '/agencia') return Response.redirect(new URL('/', url), 301);
+    }
     if (pathname === '/' || pathname === '/agencia' || pathname.startsWith('/agencia/')) {
       const caminho = pathname === '/' || pathname === '/agencia' ? '/agencia/v/escuro' : pathname;
       return proteger(await env.ASSETS.fetch(new Request(new URL(caminho + url.search, url), request)));
